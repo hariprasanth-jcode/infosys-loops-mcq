@@ -941,5 +941,247 @@ System.out.println(sum + " " + r + " " + c);`,
       ["3", "1, 1", "6", "9", "% 3 == 0 -> r++, c-- (2, 0)"],
       ["4", "2, 0", "9", "18", "% 3 == 0 -> r++, c-- (3, -1, exit)"]
     ]
+  },
+  {
+    id: 34,
+    level: "Intermediate",
+    topic: "nested",
+    topicLabel: "nested for · continue",
+    focus: "Infosys Lex style — inner loop condition with j / 2 & continue",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int sum = 0;
+        for (int i = 1; i <= 7; i += 2) {
+            for (int j = 10; j > i; j -= 3) {
+                if (i >= j / 2) {
+                    continue;
+                } else {
+                    sum += i + j;
+                }
+            }
+        }
+        System.out.println("Sum = " + sum);
+    }
+}`,
+    options: ["Sum = 24", "Sum = 37", "Sum = 47", "Sum = 19"],
+    correctIndex: 1,
+    explanation:
+      "For i = 1: j = 10, 7, 4 all satisfy 1 < j / 2 (5, 3, 2), adding (1+10) + (1+7) + (1+4) = 24. For i = 3: j = 10 satisfies 3 < 5 -> adds 3+10 = 13 (sum = 37), while j = 7 (3 >= 3) and j = 4 (3 >= 2) execute continue. For i = 5 and i = 7, i >= j / 2 is always true.",
+    traceHeaders: ["i", "j", "j / 2", "i >= j / 2", "sum (after)"],
+    traceRows: [
+      ["1", "10, 7, 4", "5, 3, 2", "false (all 3)", "11 + 8 + 5 = 24"],
+      ["3", "10", "5", "false (3 < 5)", "24 + 13 = 37"],
+      ["3", "7, 4", "3, 2", "true (continue)", "37"],
+      ["5, 7", "10, 7", "5, 3", "true (continue)", "37"]
+    ]
+  },
+  {
+    id: 35,
+    level: "Intermediate",
+    topic: "for",
+    topicLabel: "for + switch fall-through",
+    focus: "Infosys Lex style — switch without break inside for loop",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int score = 0;
+        for (int i = 1; i <= 5; i++) {
+            switch (i % 3) {
+                case 0:
+                    score += 3;
+                case 1:
+                    score += 1;
+                    break;
+                default:
+                    score += 2;
+            }
+        }
+        System.out.println("Score = " + score);
+    }
+}`,
+    options: ["Score = 9", "Score = 10", "Score = 12", "Score = 8"],
+    correctIndex: 1,
+    explanation:
+      "Notice case 0 has no break, so when i = 3 (3 % 3 == 0), execution runs case 0 (+3) AND falls through into case 1 (+1), adding 4 total. Across i = 1..5: 1 + 2 + (3+1) + 1 + 2 = 10.",
+    traceHeaders: ["i", "i % 3", "Cases executed", "score (after)"],
+    traceRows: [
+      ["1", "1", "case 1 (+1, break)", "1"],
+      ["2", "2", "default (+2)", "3"],
+      ["3", "0", "case 0 (+3) -> falls to case 1 (+1, break)", "7"],
+      ["4", "1", "case 1 (+1, break)", "8"],
+      ["5", "2", "default (+2)", "10"]
+    ]
+  },
+  {
+    id: 36,
+    level: "Intermediate",
+    topic: "arrays",
+    topicLabel: "1D array · for-each",
+    focus: "Infosys Lex style — for-each reading ahead into mutated array",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[] nums = {10, 15, 20, 25};
+        int idx = 0;
+        for (int val : nums) {
+            if (val % 4 == 0) {
+                nums[idx] = val / 2;
+            } else {
+                nums[idx] = val + 3;
+            }
+            idx++;
+            if (idx < nums.length && nums[idx] > 18) {
+                nums[idx] -= 5;
+            }
+        }
+        System.out.println(nums[0] + " " + nums[1] + " " + nums[2] + " " + nums[3]);
+    }
+}`,
+    options: ["13 18 10 28", "13 18 18 10", "13 18 15 20", "13 18 23 10"],
+    correctIndex: 1,
+    explanation:
+      "for-each reads elements live from nums as idx advances: after idx=1 updates nums[1]=18, the look-ahead subtracts 5 from nums[2] (20 -> 15). Thus the next for-each iteration reads val = 15 (not 20!), updates nums[2] = 18, and subtracts 5 from nums[3] (25 -> 20), which then becomes 20 / 2 = 10.",
+    traceHeaders: ["idx", "val (read)", "nums[idx] updated", "Look-ahead on nums[idx+1]", "nums snapshot"],
+    traceRows: [
+      ["0", "10", "10 + 3 = 13", "nums[1]=15 <= 18 (no change)", "[13, 15, 20, 25]"],
+      ["1", "15", "15 + 3 = 18", "nums[2]=20 > 18 -> 15", "[13, 18, 15, 25]"],
+      ["2", "15", "15 + 3 = 18", "nums[3]=25 > 18 -> 20", "[13, 18, 18, 20]"],
+      ["3", "20", "20 / 2 = 10", "idx=4 (out of bounds)", "[13, 18, 18, 10]"]
+    ]
+  },
+  {
+    id: 37,
+    level: "Advanced",
+    topic: "arrays",
+    topicLabel: "1D array · for-each + switch",
+    focus: "Infosys Lex style — switch fall-through mutating next array element",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String s[]) {
+        int[] marks = {40, 55, 62, 71, 84};
+        int count = 0;
+        for (int m : marks) {
+            switch (m % 2) {
+                default:
+                    marks[count] = m + 1;
+                case 0:
+                    marks[count] = m + 2;
+                    count++;
+                case 1:
+                    marks[count] = m + 3;
+                    break;
+            }
+        }
+        for (int i = 0; i < marks.length; i++) {
+            System.out.print(marks[i] + " ");
+        }
+    }
+}`,
+    options: [
+      "42 58 64 74 86",
+      "42 64 86 87 84",
+      "42 46 64 68 86",
+      "ArrayIndexOutOfBoundsException"
+    ],
+    correctIndex: 1,
+    explanation:
+      "Because case 0 lacks a break, every even m overwrites marks[count], increments count, and falls through into case 1 to overwrite the NEXT slot marks[count] = m + 3 (which becomes odd!). The very next for-each step reads that newly overwritten odd value instead of the original element, so count only advances on even steps and ends at 3.",
+    traceHeaders: ["Step", "m (read)", "m % 2", "Writes & count", "marks snapshot"],
+    traceRows: [
+      ["0", "40", "0 (case 0->1)", "marks[0]=42, count->1, marks[1]=43", "[42, 43, 62, 71, 84]"],
+      ["1", "43", "1 (case 1)", "marks[1]=46 (count stays 1)", "[42, 46, 62, 71, 84]"],
+      ["2", "62", "0 (case 0->1)", "marks[1]=64, count->2, marks[2]=65", "[42, 64, 65, 71, 84]"],
+      ["3", "65", "1 (case 1)", "marks[2]=68 (count stays 2)", "[42, 64, 68, 71, 84]"],
+      ["4", "84", "0 (case 0->1)", "marks[2]=86, count->3, marks[3]=87", "[42, 64, 86, 87, 84]"]
+    ]
+  },
+  {
+    id: 38,
+    level: "Advanced",
+    topic: "2d-arrays",
+    topicLabel: "2D array · switch + label",
+    focus: "Infosys Lex style — 2D for-each with switch fall-through & continue outer",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[][] data = {
+            {2, 3, 4},
+            {4, 6, 7},
+            {7, 8, 9}
+        };
+        int total = 0;
+        outer:
+        for (int[] row : data) {
+            for (int val : row) {
+                switch (val % 3) {
+                    case 0:
+                        total += val;
+                        continue outer;
+                    case 1:
+                        total -= 2;
+                    case 2:
+                        total += 1;
+                        break;
+                }
+            }
+        }
+        System.out.println("Total = " + total);
+    }
+}`,
+    options: ["Total = 16", "Total = 18", "Total = 21", "Total = 24"],
+    correctIndex: 1,
+    explanation:
+      "case 1 falls through into case 2 (-2 + 1 = -1), case 2 adds +1, and case 0 adds val then executes continue outer; (abandoning the rest of that row). Row 0: 2 (+1) -> 3 (+3, next row). Row 1: 4 (-2+1) -> 6 (+6, next row). Row 2: 7 (-2+1) -> 8 (+1) -> 9 (+9). Total = 18.",
+    traceHeaders: ["Row", "val", "val % 3", "Action", "total (after)"],
+    traceRows: [
+      ["0", "2", "2", "case 2 (+1)", "1"],
+      ["0", "3", "0", "case 0 (+3, continue outer -> skips 4)", "4"],
+      ["1", "4", "1", "case 1 (-2) -> case 2 (+1)", "3"],
+      ["1", "6", "0", "case 0 (+6, continue outer -> skips 7)", "9"],
+      ["2", "7", "1", "case 1 (-2) -> case 2 (+1)", "8"],
+      ["2", "8", "2", "case 2 (+1)", "9"],
+      ["2", "9", "0", "case 0 (+9, continue outer)", "18"]
+    ]
+  },
+  {
+    id: 39,
+    level: "Advanced",
+    topic: "arrays",
+    topicLabel: "1D array · while + switch",
+    focus: "Infosys Lex style — missing line inside switch-while reducer",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints 17?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[] arr = {3, 4, 5, 6};
+        int res = 0;
+        for (int x : arr) {
+            while (x > 1) {
+                switch (x % 2) {
+                    case 0:
+                        res += 2;
+                        x /= 2;
+                        break;
+                    case 1:
+                        res += 1;
+                        // ____ MISSING LINE ____
+                        break;
+                }
+            }
+        }
+        System.out.println(res);
+    }
+}`,
+    options: ["x--;", "x /= 2;", "x -= 2;", "continue;"],
+    correctIndex: 0,
+    explanation:
+      "With x--; in case 1: x=3 -> (3->2->1) adds 1+2=3; x=4 -> (4->2->1) adds 2+2=4; x=5 -> (5->4->2->1) adds 1+2+2=5; x=6 -> (6->3->2->1) adds 2+1+2=5. Total = 3 + 4 + 5 + 5 = 17. (Using x /= 2; or x -= 2; would give 11, and continue; causes an infinite loop on x = 3.)",
+    traceHeaders: ["arr element", "x trajectory (with x--;)", "Points added", "Cumulative res"],
+    traceRows: [
+      ["3", "3 (odd:+1) -> 2 (even:+2) -> 1", "1 + 2 = 3", "3"],
+      ["4", "4 (even:+2) -> 2 (even:+2) -> 1", "2 + 2 = 4", "7"],
+      ["5", "5 (odd:+1) -> 4 (+2) -> 2 (+2) -> 1", "1 + 2 + 2 = 5", "12"],
+      ["6", "6 (+2) -> 3 (+1) -> 2 (+2) -> 1", "2 + 1 + 2 = 5", "17"]
+    ]
   }
 ];
