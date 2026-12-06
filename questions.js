@@ -1584,5 +1584,339 @@ System.out.println(sum + " " + r + " " + c);`,
       ["(0, 2)", "m[0][2]=7 vs m[2][0]=7", "no", "true"],
       ["(1, 2)", "m[1][2]=9 vs m[2][1]=8", "yes!", "false -> break outer"]
     ]
+  },
+  {
+    id: 51,
+    level: "Intermediate",
+    topic: "methods",
+    topicLabel: "static method · pass-by-value",
+    focus: "Primitive pass-by-value vs discarded return value",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static int modify(int x) {
+        x = x * 2 + 3;
+        return x;
+    }
+    public static void main(String[] args) {
+        int a = 4;
+        modify(a);
+        int b = modify(a);
+        System.out.println(a + " " + b);
+    }
+}`,
+    options: ["11 11", "4 11", "11 25", "4 25"],
+    correctIndex: 1,
+    explanation:
+      "Java passes primitive arguments by value: modifying parameter x inside modify(a) does not change variable a in main (a stays 4). The first call modify(a); ignores the returned 11, and the second call assigns b = modify(4) = 11.",
+    traceHeaders: ["Statement", "a in main", "x in modify", "Returned", "b in main"],
+    traceRows: [
+      ["int a = 4;", "4", "—", "—", "—"],
+      ["modify(a);", "4", "4 -> 11", "11 (discarded)", "—"],
+      ["int b = modify(a);", "4", "4 -> 11", "11", "11"]
+    ]
+  },
+  {
+    id: 52,
+    level: "Intermediate",
+    topic: "methods",
+    topicLabel: "static method · early return",
+    focus: "Early return inside loop & unmatched fallback return",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static int findFirst(int[] arr, int target) {
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] % target == 0) {
+                return i * 10 + arr[i];
+            }
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        int[] nums = {5, 11, 14, 21, 28};
+        System.out.println(findFirst(nums, 7) + " " + findFirst(nums, 9));
+    }
+}`,
+    options: ["34 -1", "24 -1", "68 -1", "34 0"],
+    correctIndex: 0,
+    explanation:
+      "findFirst(nums, 7) exits the method immediately via return when i = 2 (14 % 7 == 0), returning 2 * 10 + 14 = 34 without checking 21 or 28. findFirst(nums, 9) finishes the loop with no match and hits return -1;.",
+    traceHeaders: ["Call", "Iterations checked", "Condition match", "Return value"],
+    traceRows: [
+      ["findFirst(nums, 7)", "i=0 (5), i=1 (11), i=2 (14)", "14 % 7 == 0 at i=2", "2 * 10 + 14 = 34"],
+      ["findFirst(nums, 9)", "i=0..4 (5, 11, 14, 21, 28)", "none", "-1"]
+    ]
+  },
+  {
+    id: 53,
+    level: "Intermediate",
+    topic: "methods",
+    topicLabel: "static boolean method",
+    focus: "Boolean return helper invoked inside for loop condition",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static boolean isValid(int n) {
+        return (n % 2 == 0 && n % 3 != 0) || n > 10;
+    }
+    public static void main(String[] args) {
+        int sum = 0;
+        for (int i = 2; i <= 12; i += 2) {
+            if (isValid(i)) {
+                sum += i;
+            }
+        }
+        System.out.println(sum);
+    }
+}`,
+    options: ["24", "30", "36", "42"],
+    correctIndex: 2,
+    explanation:
+      "For i = 2, 4, 8, 10, (n % 2 == 0 && n % 3 != 0) is true. For i = 6, both clauses are false (6 % 3 == 0 and 6 <= 10). For i = 12, the right-hand clause (12 > 10) makes isValid(12) true! Sum = 2 + 4 + 8 + 10 + 12 = 36.",
+    traceHeaders: ["i", "n % 2 == 0 && n % 3 != 0", "n > 10", "isValid(i)", "sum (after)"],
+    traceRows: [
+      ["2", "true", "false", "true", "2"],
+      ["4", "true", "false", "true", "6"],
+      ["6", "false (6 % 3 == 0)", "false", "false", "6"],
+      ["8", "true", "false", "true", "14"],
+      ["10", "true", "false", "true", "24"],
+      ["12", "false (12 % 3 == 0)", "true (12 > 10)", "true", "36"]
+    ]
+  },
+  {
+    id: 54,
+    level: "Intermediate",
+    topic: "methods",
+    topicLabel: "static int[] return type",
+    focus: "Returning a new int[] array without mutating caller array",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static int[] transform(int[] src) {
+        int[] out = new int[src.length];
+        for (int i = 0; i < src.length; i++) {
+            out[i] = src[i] + (i * 2);
+        }
+        return out;
+    }
+    public static void main(String[] args) {
+        int[] a = {3, 5, 7};
+        int[] b = transform(a);
+        System.out.println(a[2] + " " + b[1] + " " + b[2]);
+    }
+}`,
+    options: ["11 7 11", "7 7 11", "7 5 7", "11 5 11"],
+    correctIndex: 1,
+    explanation:
+      "transform allocates and populates a separate array out = [3+0, 5+2, 7+4] = [3, 7, 11] and returns its reference to b. The original array a remains unchanged ([3, 5, 7]), so a[2]=7, b[1]=7, b[2]=11.",
+    traceHeaders: ["i", "src[i]", "out[i] = src[i] + i*2", "a vs b"],
+    traceRows: [
+      ["0", "3", "3 + 0 = 3", "a[0]=3, b[0]=3"],
+      ["1", "5", "5 + 2 = 7", "a[1]=5, b[1]=7"],
+      ["2", "7", "7 + 4 = 11", "a[2]=7, b[2]=11"]
+    ]
+  },
+  {
+    id: 55,
+    level: "Intermediate",
+    topic: "methods",
+    topicLabel: "static method · missing line",
+    focus: "Find the missing line — static modifier & double return type",
+    prompt: "Which missing method header should replace // ____ MISSING LINE ____ so the code compiles cleanly and prints 4.5?",
+    code: `public class Tester {
+    // ____ MISSING LINE ____
+        int sum = 0;
+        for (int x : arr) {
+            if (x > 0) sum += x;
+        }
+        return sum / 2.0;
+    }
+    public static void main(String[] args) {
+        int[] vals = {3, -2, 4, 2};
+        System.out.println(halfPositiveSum(vals));
+    }
+}`,
+    options: [
+      "static int halfPositiveSum(int[] arr) {",
+      "static double halfPositiveSum(int[] arr) {",
+      "double halfPositiveSum(int[] arr) {",
+      "static void halfPositiveSum(int[] arr) {"
+    ],
+    correctIndex: 1,
+    explanation:
+      "Because halfPositiveSum is called directly from static main without an object, it must be static; and because sum / 2.0 evaluates to a double (9 / 2.0 = 4.5), its return type must be double (int would fail with a lossy conversion compile error).",
+    traceHeaders: ["Header candidate", "Callable from main?", "Matches return sum / 2.0?", "Outcome"],
+    traceRows: [
+      ["static int ...", "yes", "no (double -> int lossy)", "Compile error"],
+      ["static double ...", "yes", "yes (double)", "Prints 4.5"],
+      ["double ... (non-static)", "no (needs Tester instance)", "yes", "Compile error"],
+      ["static void ...", "yes", "no (void cannot return value)", "Compile error"]
+    ]
+  },
+  {
+    id: 56,
+    level: "Advanced",
+    topic: "methods",
+    topicLabel: "static void · array references",
+    focus: "Mutating caller array vs reassigning local reference parameters",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static void process(int[] x, int[] y) {
+        x[1] += 10;
+        x = y;
+        x[0] += 5;
+        y = new int[]{100, 200};
+    }
+    public static void main(String[] args) {
+        int[] a = {1, 2};
+        int[] b = {3, 4};
+        process(a, b);
+        System.out.println(a[0] + " " + a[1] + " " + b[0]);
+    }
+}`,
+    options: ["1 12 3", "1 12 8", "8 4 100", "1 2 100"],
+    correctIndex: 1,
+    explanation:
+      "Java passes object references by value. x[1] += 10 mutates a[1] to 12. Reassigning x = y only repoints local parameter x to b's array (a still points to {1, 12}). Then x[0] += 5 mutates b[0] to 8. Finally y = new int[]{100, 200} only repoints local y (b stays {8, 4}).",
+    traceHeaders: ["Line in process", "x points to", "y points to", "a & b in main"],
+    traceRows: [
+      ["start", "a ({1, 2})", "b ({3, 4})", "a={1, 2}, b={3, 4}"],
+      ["x[1] += 10;", "a ({1, 12})", "b ({3, 4})", "a={1, 12}, b={3, 4}"],
+      ["x = y;", "b ({3, 4})", "b ({3, 4})", "a={1, 12}, b={3, 4}"],
+      ["x[0] += 5;", "b ({8, 4})", "b ({8, 4})", "a={1, 12}, b={8, 4}"],
+      ["y = new int[]{100, 200};", "b ({8, 4})", "new {100, 200}", "a={1, 12}, b={8, 4}"]
+    ]
+  },
+  {
+    id: 57,
+    level: "Advanced",
+    topic: "methods",
+    topicLabel: "static state · chained calls",
+    focus: "Left-to-right argument evaluation with shared static variable",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static int count = 1;
+    static int step(int n) {
+        count += n;
+        return count;
+    }
+    static int combine(int p, int q) {
+        return p * 2 + q;
+    }
+    public static void main(String[] args) {
+        int ans = combine(step(2), step(3));
+        System.out.println(ans + " " + count);
+    }
+}`,
+    options: ["10 6", "12 6", "11 6", "12 4"],
+    correctIndex: 1,
+    explanation:
+      "Java evaluates method arguments strictly left-to-right: step(2) runs first (count = 1 + 2 = 3, returns 3 -> p = 3), then step(3) runs (count = 3 + 3 = 6, returns 6 -> q = 6). combine(3, 6) returns 3 * 2 + 6 = 12, and count is 6.",
+    traceHeaders: ["Evaluation step", "count (before)", "count (after)", "Value"],
+    traceRows: [
+      ["1st arg: step(2)", "1", "3", "p = 3"],
+      ["2nd arg: step(3)", "3", "6", "q = 6"],
+      ["combine(3, 6)", "6", "6", "3 * 2 + 6 = 12"]
+    ]
+  },
+  {
+    id: 58,
+    level: "Advanced",
+    topic: "methods",
+    topicLabel: "static recursive method",
+    focus: "Recursive call stack tracing with even/odd branches",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static int compute(int n) {
+        if (n <= 1) {
+            return 1;
+        }
+        if (n % 2 == 0) {
+            return n + compute(n / 2);
+        }
+        return 1 + compute(n - 1);
+    }
+    public static void main(String[] args) {
+        System.out.println(compute(6));
+    }
+}`,
+    options: ["8", "9", "10", "12"],
+    correctIndex: 2,
+    explanation:
+      "Trace downward then unwind: compute(6) = 6 + compute(3); compute(3) = 1 + compute(2); compute(2) = 2 + compute(1); compute(1) = 1. Unwinding: compute(2) = 3, compute(3) = 4, compute(6) = 6 + 4 = 10.",
+    traceHeaders: ["Call frame", "Branch taken", "Expression", "Returned value"],
+    traceRows: [
+      ["compute(6)", "6 % 2 == 0", "6 + compute(3)", "6 + 4 = 10"],
+      ["compute(3)", "odd", "1 + compute(2)", "1 + 3 = 4"],
+      ["compute(2)", "2 % 2 == 0", "2 + compute(1)", "2 + 1 = 3"],
+      ["compute(1)", "n <= 1 (base)", "return 1", "1"]
+    ]
+  },
+  {
+    id: 59,
+    level: "Advanced",
+    topic: "methods",
+    topicLabel: "static method overloading",
+    focus: "Overload resolution by parameter type & distinct return types",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static int calc(int a, int b) {
+        return a + b * 2;
+    }
+    static double calc(double a, int b) {
+        return a * b + 1.5;
+    }
+    public static void main(String[] args) {
+        int x = calc(3, 4);
+        double y = calc(3.0, 2);
+        System.out.println(x + " " + y);
+    }
+}`,
+    options: ["11 7.0", "11 7.5", "14 7.5", "Compilation error"],
+    correctIndex: 1,
+    explanation:
+      "calc(3, 4) matches calc(int, int), returning int 3 + 4 * 2 = 11. calc(3.0, 2) matches calc(double, int) because 3.0 is a double literal, returning 3.0 * 2 + 1.5 = 7.5.",
+    traceHeaders: ["Call", "Matched overload", "Computation", "Assigned value"],
+    traceRows: [
+      ["calc(3, 4)", "static int calc(int, int)", "3 + (4 * 2)", "x = 11"],
+      ["calc(3.0, 2)", "static double calc(double, int)", "(3.0 * 2) + 1.5", "y = 7.5"]
+    ]
+  },
+  {
+    id: 60,
+    level: "Advanced",
+    topic: "methods",
+    topicLabel: "static method · missing line",
+    focus: "Find the missing return line in helper called per 2D row",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so rowScore returns each row's range (max - min) and prints 11?",
+    code: `public class Tester {
+    static int rowScore(int[] row) {
+        int max = row[0], min = row[0];
+        for (int val : row) {
+            if (val > max) max = val;
+            if (val < min) min = val;
+        }
+        // ____ MISSING LINE ____
+    }
+    public static void main(String[] args) {
+        int[][] grid = {{3, 8, 2}, {9, 4, 6}};
+        int total = 0;
+        for (int[] r : grid) {
+            total += rowScore(r);
+        }
+        System.out.println(total);
+    }
+}`,
+    options: [
+      "return max + min;",
+      "return max - min;",
+      "System.out.println(max - min);",
+      "return row.length;"
+    ],
+    correctIndex: 1,
+    explanation:
+      "rowScore has return type int and is accumulated via total += rowScore(r);. Returning max - min yields (8 - 2) = 6 for row 0 and (9 - 4) = 5 for row 1, giving total = 11. Printing without returning causes a compile error.",
+    traceHeaders: ["Row", "max", "min", "return max - min", "total (after)"],
+    traceRows: [
+      ["{3, 8, 2}", "8", "2", "8 - 2 = 6", "6"],
+      ["{9, 4, 6}", "9", "4", "9 - 4 = 5", "11"]
+    ]
   }
 ];
