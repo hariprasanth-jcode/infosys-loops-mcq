@@ -64,11 +64,11 @@
       return `__TOK_${tokens.length - 1}__`;
     });
     out = out.replace(
-      /\b(for|while|do|if|break|continue|true|false)\b/g,
+      /\b(for|while|do|if|else|break|continue|true|false)\b/g,
       '<span class="tok-kw">$1</span>'
     );
     out = out.replace(
-      /\b(int|boolean|System|out|println|print)\b/g,
+      /\b(int|boolean|length|System|out|println|print)\b/g,
       '<span class="tok-type">$1</span>'
     );
     out = out.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');

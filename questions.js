@@ -690,5 +690,256 @@ System.out.println(primes);`,
       ["7", "d = 2", "no", "true", "4"],
       ["8, 9, 10", "d = 2 or 3", "yes (break)", "false", "4"]
     ]
+  },
+  {
+    id: 26,
+    level: "Intermediate",
+    topic: "arrays",
+    topicLabel: "1D array · while",
+    focus: "Two-pointer compound condition with asymmetric steps",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[] arr = {3, 6, 10, 9, 2, 8, 1, 5};
+int l = 0, r = arr.length - 1, res = 0;
+while (l <= r && ((arr[l] + arr[r]) % 2 == 0 || arr[l] < arr[r])) {
+    res += arr[r] - arr[l];
+    l++;
+    r -= 2;
+}
+System.out.println(res + " " + l + " " + r);`,
+    options: ["4 2 3", "9 3 1", "3 2 3", "4 3 1"],
+    correctIndex: 0,
+    explanation:
+      "At (l=0, r=7): 3+5=8 (even), res = 5-3 = 2, then l=1, r=5. At (l=1, r=5): 6+8=14 (even), res = 2 + (8-6) = 4, then l=2, r=3. At (l=2, r=3): 10+9=19 (odd) and 10 < 9 is false, so the loop exits with res=4, l=2, r=3.",
+    traceHeaders: ["Step", "l, r", "arr[l], arr[r]", "(sum even) || (arr[l] < arr[r])", "res (after)", "next l, r"],
+    traceRows: [
+      ["1", "0, 7", "3, 5", "8 even -> true", "0 + (5 - 3) = 2", "1, 5"],
+      ["2", "1, 5", "6, 8", "14 even -> true", "2 + (8 - 6) = 4", "2, 3"],
+      ["3", "2, 3", "10, 9", "19 odd || 10 < 9 -> false (exit)", "4", "2, 3"]
+    ]
+  },
+  {
+    id: 27,
+    level: "Intermediate",
+    topic: "arrays",
+    topicLabel: "1D array · for",
+    focus: "In-place array mutation with conditional counter skip",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[] a = {1, 2, 3, 4, 5};
+for (int i = 0; i < a.length - 1; i++) {
+    a[i + 1] = a[i] + a[i + 1];
+    if (a[i + 1] % 2 == 0) {
+        i++;
+    }
+}
+System.out.println(a[1] + " " + a[3] + " " + a[4]);`,
+    options: ["3 4 9", "3 10 15", "3 7 12", "2 4 9"],
+    correctIndex: 0,
+    explanation:
+      "i=0: a[1] becomes 1+2=3 (odd). i=1: a[2] becomes 3+3=6 (even!), so body i++ plus header i++ jumps i from 1 to 3, skipping i=2 and leaving a[3]=4 unchanged. i=3: a[4] becomes 4+5=9. Output: 3 4 9.",
+    traceHeaders: ["i (start)", "a[i+1] updated", "a[i+1] even?", "Array snapshot", "next i"],
+    traceRows: [
+      ["0", "a[1] = 1 + 2 = 3", "no", "[1, 3, 3, 4, 5]", "1"],
+      ["1", "a[2] = 3 + 3 = 6", "yes (i++ twice)", "[1, 3, 6, 4, 5]", "3"],
+      ["3", "a[4] = 4 + 5 = 9", "no", "[1, 3, 6, 4, 9]", "4 (exit)"]
+    ]
+  },
+  {
+    id: 28,
+    level: "Intermediate",
+    topic: "2d-arrays",
+    topicLabel: "2D array · nested for",
+    focus: "Upper-triangular reverse column traversal",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[][] m = {
+    {2, 4, 6},
+    {1, 3, 5},
+    {7, 8, 9}
+};
+int sum = 0;
+for (int r = 0; r < m.length; r++) {
+    for (int c = m[r].length - 1; c >= r; c--) {
+        if (m[r][c] % 2 != 0) {
+            sum += m[r][c];
+        } else {
+            sum -= (r + c);
+        }
+    }
+}
+System.out.println(sum);`,
+    options: ["11", "14", "17", "20"],
+    correctIndex: 1,
+    explanation:
+      "The inner loop visits upper-triangular cells (c >= r) right-to-left: r=0 visits (0,2)=6 (-2), (0,1)=4 (-1 -> -3), (0,0)=2 (-0 -> -3); r=1 visits (1,2)=5 (+5 -> 2), (1,1)=3 (+3 -> 5); r=2 visits (2,2)=9 (+9 -> 14).",
+    traceHeaders: ["r", "c", "m[r][c]", "Branch", "sum (after)"],
+    traceRows: [
+      ["0", "2", "6", "even -> -(0+2)", "-2"],
+      ["0", "1", "4", "even -> -(0+1)", "-3"],
+      ["0", "0", "2", "even -> -(0+0)", "-3"],
+      ["1", "2", "5", "odd -> +5", "2"],
+      ["1", "1", "3", "odd -> +3", "5"],
+      ["2", "2", "9", "odd -> +9", "14"]
+    ]
+  },
+  {
+    id: 29,
+    level: "Intermediate",
+    topic: "2d-arrays",
+    topicLabel: "2D array · missing line",
+    focus: "Find the missing line — zig-zag snake traversal",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints the 2D array in zig-zag order: 1 2 3 6 5 4 7 8 9?",
+    code: `int[][] grid = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+};
+for (int i = 0; i < grid.length; i++) {
+    for (int j = 0; j < grid[i].length; j++) {
+        // ____ MISSING LINE ____
+        System.out.print(grid[i][col] + " ");
+    }
+}`,
+    options: [
+      "int col = (i % 2 == 0) ? j : grid[i].length - 1 - j;",
+      "int col = (j % 2 == 0) ? i : grid[i].length - 1 - i;",
+      "int col = (i % 2 != 0) ? j : grid[i].length - 1 - j;",
+      "int col = grid[i].length - 1 - j;"
+    ],
+    correctIndex: 0,
+    explanation:
+      "Even-indexed rows (i = 0, 2) must be traversed left-to-right (col = j), while odd-indexed rows (i = 1) must be traversed right-to-left (col = grid[i].length - 1 - j).",
+    traceHeaders: ["Row i", "i % 2 == 0", "col sequence (j = 0,1,2)", "Printed"],
+    traceRows: [
+      ["0", "true", "0, 1, 2", "1 2 3"],
+      ["1", "false", "2, 1, 0", "6 5 4"],
+      ["2", "true", "0, 1, 2", "7 8 9"]
+    ]
+  },
+  {
+    id: 30,
+    level: "Advanced",
+    topic: "arrays",
+    topicLabel: "1D array · while",
+    focus: "Indirect array jumping, sentinel marking & short-circuit bounds",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[] jump = {2, 3, 0, 4, 1};
+int idx = 0, steps = 0;
+while (idx >= 0 && idx < jump.length && jump[idx] != -1) {
+    int next = jump[idx];
+    jump[idx] = -1;
+    idx = next + (steps % 2);
+    steps++;
+}
+System.out.println(steps + " " + idx);`,
+    options: ["3 4", "4 5", "5 1", "ArrayIndexOutOfBoundsException"],
+    correctIndex: 1,
+    explanation:
+      "Step 0 (idx=0): next=2, jump[0]=-1, idx=2+0=2. Step 1 (idx=2): next=0, jump[2]=-1, idx=0+1=1. Step 2 (idx=1): next=3, jump[1]=-1, idx=3+0=3. Step 3 (idx=3): next=4, jump[3]=-1, idx=4+1=5. Now idx < 5 is false, so && short-circuits safely and prints 4 5.",
+    traceHeaders: ["steps", "idx (start)", "next = jump[idx]", "steps % 2", "new idx"],
+    traceRows: [
+      ["0", "0", "2 (jump[0]=-1)", "0", "2 + 0 = 2"],
+      ["1", "2", "0 (jump[2]=-1)", "1", "0 + 1 = 1"],
+      ["2", "1", "3 (jump[1]=-1)", "0", "3 + 0 = 3"],
+      ["3", "3", "4 (jump[3]=-1)", "1", "4 + 1 = 5 (exit at idx<5)"]
+    ]
+  },
+  {
+    id: 31,
+    level: "Advanced",
+    topic: "arrays",
+    topicLabel: "1D array · do-while",
+    focus: "Coupled condition (index & accumulator) with continue in do-while",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[] arr = {6, 2, 5, 3, 4, 8};
+int i = 0, acc = 0;
+do {
+    if (arr[i] % 2 == 0) {
+        acc += arr[i];
+        i += 2;
+        continue;
+    }
+    acc -= arr[i];
+    i++;
+} while (i < arr.length && acc >= 0);
+System.out.println(acc + " " + i);`,
+    options: ["10 6", "-2 4", "1 3", "-2 6"],
+    correctIndex: 1,
+    explanation:
+      "i=0 (6 even): acc=6, i=2, continue checks (2<6 && 6>=0) -> true. i=2 (5 odd): acc=1, i=3 -> true. i=3 (3 odd): acc=1-3=-2, i=4 -> while checks (4<6 && -2>=0) which is false! Loop stops early at acc=-2, i=4.",
+    traceHeaders: ["Iter", "i", "arr[i]", "acc (after)", "next i", "while (i < 6 && acc >= 0)"],
+    traceRows: [
+      ["1", "0", "6 (even)", "0 + 6 = 6", "2", "true"],
+      ["2", "2", "5 (odd)", "6 - 5 = 1", "3", "true"],
+      ["3", "3", "3 (odd)", "1 - 3 = -2", "4", "false (acc < 0, exit)"]
+    ]
+  },
+  {
+    id: 32,
+    level: "Advanced",
+    topic: "2d-arrays",
+    topicLabel: "2D array · nested for",
+    focus: "In-place arithmetic swap aliasing on main diagonal",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[][] mat = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+};
+for (int i = 0; i < 3; i++) {
+    for (int j = i; j < 3; j++) {
+        mat[i][j] = mat[i][j] + mat[j][i];
+        mat[j][i] = mat[i][j] - mat[j][i];
+    }
+}
+System.out.println(mat[0][1] + " " + mat[1][0] + " " + mat[2][2]);`,
+    options: ["4 2 9", "6 2 0", "4 2 0", "6 4 9"],
+    correctIndex: 1,
+    explanation:
+      "For off-diagonal pairs (i < j), the 2-line update leaves mat[i][j] = old mat[i][j] + old mat[j][i] (so mat[0][1] = 2 + 4 = 6) and sets mat[j][i] = old mat[i][j] (so mat[1][0] = 2). On the diagonal (i == j), mat[i][i] aliases itself, so mat[i][i] - mat[i][i] = 0 (mat[2][2] = 0).",
+    traceHeaders: ["(i, j)", "mat[i][j] = sum", "mat[j][i] = diff", "Key cell result"],
+    traceRows: [
+      ["(0, 0)", "mat[0][0] = 1+1 = 2", "mat[0][0] = 2-2 = 0", "diagonal -> 0"],
+      ["(0, 1)", "mat[0][1] = 2+4 = 6", "mat[1][0] = 6-4 = 2", "mat[0][1]=6, mat[1][0]=2"],
+      ["(0, 2)", "mat[0][2] = 3+7 = 10", "mat[2][0] = 10-7 = 3", "mat[0][2]=10, mat[2][0]=3"],
+      ["(1, 1)", "mat[1][1] = 10", "mat[1][1] = 0", "diagonal -> 0"],
+      ["(1, 2)", "mat[1][2] = 6+8 = 14", "mat[2][1] = 14-8 = 6", "mat[1][2]=14, mat[2][1]=6"],
+      ["(2, 2)", "mat[2][2] = 18", "mat[2][2] = 0", "mat[2][2] = 0"]
+    ]
+  },
+  {
+    id: 33,
+    level: "Advanced",
+    topic: "2d-arrays",
+    topicLabel: "2D array · while",
+    focus: "Multi-branch 2D grid walk with 4-bound exit condition",
+    prompt: "What will be the output of the following Java code?",
+    code: `int[][] m = {
+    {1, 2, 3, 4},
+    {5, 6, 7, 8},
+    {9, 10, 11, 12}
+};
+int r = 0, c = 0, sum = 0;
+while (r >= 0 && r < m.length && c >= 0 && c < m[0].length) {
+    sum += m[r][c];
+    if (m[r][c] % 3 == 0) {
+        r++;
+        c--;
+    } else if (m[r][c] % 2 == 0) {
+        r++;
+    } else {
+        c++;
+    }
+}
+System.out.println(sum + " " + r + " " + c);`,
+    options: ["18 3 -1", "21 3 0", "16 3 1", "18 2 -1"],
+    correctIndex: 0,
+    explanation:
+      "(0,0)=1 (else -> c=1, sum=1) -> (0,1)=2 (even -> r=1, sum=3) -> (1,1)=6 (div by 3 -> r=2, c=0, sum=9) -> (2,0)=9 (div by 3 -> r=3, c=-1, sum=18). Next check sees r < 3 is false and exits, printing 18 3 -1.",
+    traceHeaders: ["Step", "r, c", "m[r][c]", "sum (after)", "Branch & next r, c"],
+    traceRows: [
+      ["1", "0, 0", "1", "1", "else -> c++ (0, 1)"],
+      ["2", "0, 1", "2", "3", "% 2 == 0 -> r++ (1, 1)"],
+      ["3", "1, 1", "6", "9", "% 3 == 0 -> r++, c-- (2, 0)"],
+      ["4", "2, 0", "9", "18", "% 3 == 0 -> r++, c-- (3, -1, exit)"]
+    ]
   }
 ];
