@@ -31,6 +31,8 @@
     qFocus: document.getElementById("q-focus"),
     qPrompt: document.getElementById("q-prompt"),
     qCode: document.getElementById("q-code"),
+    codeWrapper: document.querySelector(".code-wrapper"),
+    mcqCount: document.getElementById("mcq-count"),
     btnCopyCode: document.getElementById("btn-copy-code"),
     optionsList: document.getElementById("options-list"),
     btnPrev: document.getElementById("btn-prev"),
@@ -154,17 +156,22 @@
   }
 
   function render() {
+    if (el.mcqCount) {
+      el.mcqCount.textContent = String(QUESTIONS.length);
+    }
     renderNav();
     renderScoreBanner();
 
     if (state.filtered.length === 0) {
       el.qPrompt.textContent = "No questions match the selected filters.";
+      if (el.codeWrapper) el.codeWrapper.classList.add("hidden");
       el.qCode.textContent = "";
       el.optionsList.innerHTML = "";
       el.expPanel.classList.add("hidden");
       return;
     }
 
+    if (el.codeWrapper) el.codeWrapper.classList.remove("hidden");
     const q = state.filtered[state.currentIdx];
     const picked = state.selections[q.id];
     const isRevealed =
