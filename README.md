@@ -1,10 +1,10 @@
 # Java Loops — Trainee Internal Evaluation App
 
-Interactive web application containing 39 MCQs (output prediction, find-the-missing-line, Infosys Lex `Tester` switch/for-each cases, and pen-and-paper 1D/2D array tracing) on `for`, `while`, `do-while`, nested loops, and 1D/2D arrays (Basic, Intermediate, and Advanced levels) for trainee discussions and internal evaluation.
+Interactive web application containing 50 MCQs (output prediction, find-the-missing-line, Infosys Lex `Tester` switch/for-each cases, and pen-and-paper 1D/2D array tracing) on `for`, `while`, `do-while`, nested loops, and 1D/2D arrays (Basic, Intermediate, and Advanced levels) for trainee discussions and internal evaluation.
 
 ## Features
 - **Discussion Mode**: Present questions one by one, highlight trainee picks, and reveal answers with a step-by-step dry-run trace table.
-- **Evaluation Mode**: Self-test across all 39 questions with level-wise score breakdown.
+- **Evaluation Mode**: Self-test across all 50 questions with level-wise score breakdown.
 - **Filters & Keyboard Shortcuts**: Filter by difficulty or loop type; navigate with `←` / `→`, reveal with `R`, and pick options with `1`–`4`.
 
 ## Deployment (GitHub Actions + GitHub Pages)

@@ -1183,5 +1183,406 @@ System.out.println(sum + " " + r + " " + c);`,
       ["5", "5 (odd:+1) -> 4 (+2) -> 2 (+2) -> 1", "1 + 2 + 2 = 5", "12"],
       ["6", "6 (+2) -> 3 (+1) -> 2 (+2) -> 1", "2 + 1 + 2 = 5", "17"]
     ]
+  },
+  {
+    id: 40,
+    level: "Intermediate",
+    topic: "while",
+    topicLabel: "while + switch · continue",
+    focus: "continue inside switch jumps to while loop header",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int i = 0, sum = 0;
+        while (i < 6) {
+            i++;
+            switch (i) {
+                case 2:
+                case 4:
+                    continue;
+                case 5:
+                    sum += 10;
+                    break;
+                default:
+                    sum += i;
+            }
+            sum++;
+        }
+        System.out.println(sum);
+    }
+}`,
+    options: ["19", "24", "26", "30"],
+    correctIndex: 1,
+    explanation:
+      "Inside a switch enclosed by a loop, break exits only the switch (so sum++ still runs), whereas continue jumps directly to the next iteration of while (skipping sum++). Values added: i=1 (1+1=2), i=2 (skipped), i=3 (3+1=4), i=4 (skipped), i=5 (10+1=11), i=6 (6+1=7). Total = 2 + 4 + 11 + 7 = 24.",
+    traceHeaders: ["i (after i++)", "switch branch", "sum++ runs?", "sum (after)"],
+    traceRows: [
+      ["1", "default (+1, break)", "yes (+1)", "2"],
+      ["2", "case 2 -> continue", "no (skipped)", "2"],
+      ["3", "default (+3, break)", "yes (+1)", "6"],
+      ["4", "case 4 -> continue", "no (skipped)", "6"],
+      ["5", "case 5 (+10, break)", "yes (+1)", "17"],
+      ["6", "default (+6, break)", "yes (+1)", "24"]
+    ]
+  },
+  {
+    id: 41,
+    level: "Intermediate",
+    topic: "do-while",
+    topicLabel: "do-while + switch",
+    focus: "switch fall-through & break scope inside do-while",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int x = 1, res = 0;
+        do {
+            switch (x) {
+                case 1:
+                    res += 2;
+                    break;
+                case 2:
+                    res += 4;
+                case 3:
+                    res += 1;
+                    break;
+            }
+            x++;
+        } while (x <= 3);
+        System.out.println(res + " " + x);
+    }
+}`,
+    options: ["2 2", "7 4", "8 4", "7 3"],
+    correctIndex: 2,
+    explanation:
+      "break exits only the switch, never the enclosing do-while loop. x=1: case 1 adds 2 (res=2), x becomes 2. x=2: case 2 adds 4 AND falls through to case 3 adding 1 (res=7), x becomes 3. x=3: case 3 adds 1 (res=8), x becomes 4 and exits.",
+    traceHeaders: ["x (start)", "switch case", "res (after)", "x (after x++)"],
+    traceRows: [
+      ["1", "case 1 (+2, break)", "2", "2 (<= 3)"],
+      ["2", "case 2 (+4) -> falls to case 3 (+1)", "7", "3 (<= 3)"],
+      ["3", "case 3 (+1, break)", "8", "4 (> 3, exit)"]
+    ]
+  },
+  {
+    id: 42,
+    level: "Intermediate",
+    topic: "arrays",
+    topicLabel: "1D array · freq + while",
+    focus: "Frequency array build followed by nested while drain",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[] data = {2, 1, 2, 3, 1, 2};
+        int[] freq = new int[4];
+        for (int v : data) {
+            freq[v]++;
+        }
+        int ans = 0;
+        for (int k = 1; k < freq.length; k++) {
+            while (freq[k] > 1) {
+                ans += k;
+                freq[k]--;
+            }
+        }
+        System.out.println(ans);
+    }
+}`,
+    options: ["3", "5", "8", "11"],
+    correctIndex: 1,
+    explanation:
+      "freq becomes [0, 2, 3, 1] (1 appears 2x, 2 appears 3x, 3 appears 1x). The second loop adds k while freq[k] > 1: for k=1 it adds 1 once (2->1); for k=2 it adds 2 twice (3->2->1 -> +4); for k=3 the while condition (1 > 1) is false. Total = 1 + 4 = 5.",
+    traceHeaders: ["k", "Initial freq[k]", "while (freq[k] > 1) steps", "ans (after)"],
+    traceRows: [
+      ["1", "2", "1 iteration: ans += 1 (freq[1]->1)", "1"],
+      ["2", "3", "2 iterations: ans += 2 + 2 (freq[2]->1)", "5"],
+      ["3", "1", "0 iterations (1 > 1 false)", "5"]
+    ]
+  },
+  {
+    id: 43,
+    level: "Intermediate",
+    topic: "2d-arrays",
+    topicLabel: "2D jagged array · nested for",
+    focus: "Jagged 2D array traversal with parity & threshold filter",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[][] jagged = {
+            {5, 2, 8},
+            {4, 9},
+            {1, 6, 3, 7}
+        };
+        int total = 0;
+        for (int r = 0; r < jagged.length; r++) {
+            for (int c = 0; c < jagged[r].length; c++) {
+                if ((r + c) % 2 == 1 && jagged[r][c] > 4) {
+                    continue;
+                }
+                total += jagged[r][c];
+            }
+        }
+        System.out.println(total);
+    }
+}`,
+    options: ["26", "32", "39", "45"],
+    correctIndex: 1,
+    explanation:
+      "Cells skipped when (r + c) is odd AND value > 4: (0,1)=2 (not >4, kept), (1,0)=4 (not >4, kept), (2,1)=6 (odd & >4 -> skipped!), (2,3)=7 (odd & >4 -> skipped!). Sum of all elements is 45; subtracting skipped 6 + 7 = 13 yields 32.",
+    traceHeaders: ["r", "Row values", "Skipped ((r+c) odd && >4)", "Row contribution", "total"],
+    traceRows: [
+      ["0", "{5, 2, 8}", "none ((0,1)=2 <= 4)", "5 + 2 + 8 = 15", "15"],
+      ["1", "{4, 9}", "none ((1,0)=4 <= 4)", "4 + 9 = 13", "28"],
+      ["2", "{1, 6, 3, 7}", "(2,1)=6 and (2,3)=7", "1 + 3 = 4", "32"]
+    ]
+  },
+  {
+    id: 44,
+    level: "Intermediate",
+    topic: "2d-arrays",
+    topicLabel: "2D array · missing line",
+    focus: "Find the missing line — secondary (anti-)diagonal sum",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints 150 (the secondary diagonal sum 30 + 50 + 70)?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[][] mat = {
+            {10, 20, 30},
+            {40, 50, 60},
+            {70, 80, 90}
+        };
+        int diagSum = 0;
+        for (int i = 0; i < mat.length; i++) {
+            // ____ MISSING LINE ____
+        }
+        System.out.println(diagSum);
+    }
+}`,
+    options: [
+      "diagSum += mat[i][i];",
+      "diagSum += mat[i][mat.length - i];",
+      "diagSum += mat[i][mat.length - 1 - i];",
+      "diagSum += mat[mat.length - 1 - i][mat.length - 1 - i];"
+    ],
+    correctIndex: 2,
+    explanation:
+      "The secondary diagonal pairs row i with column (n - 1 - i): (0,2)=30, (1,1)=50, (2,0)=70, summing to 150. Using mat.length - i would throw ArrayIndexOutOfBoundsException when i = 0.",
+    traceHeaders: ["i", "Column = mat.length - 1 - i", "mat[i][col]", "diagSum (after)"],
+    traceRows: [
+      ["0", "3 - 1 - 0 = 2", "30", "30"],
+      ["1", "3 - 1 - 1 = 1", "50", "80"],
+      ["2", "3 - 1 - 2 = 0", "70", "150"]
+    ]
+  },
+  {
+    id: 45,
+    level: "Advanced",
+    topic: "for",
+    topicLabel: "for + switch · labeled break",
+    focus: "Labeled break inside switch exiting enclosing for loop",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int total = 0;
+        loop:
+        for (int i = 1; i <= 5; i++) {
+            switch (i % 3) {
+                case 1:
+                    total += i;
+                    break;
+                case 2:
+                    total += i * 2;
+                    break;
+                case 0:
+                    total += 10;
+                    break loop;
+            }
+        }
+        System.out.println(total);
+    }
+}`,
+    options: ["15", "25", "39", "19"],
+    correctIndex: 0,
+    explanation:
+      "i=1 (1%3=1): total = 1. i=2 (2%3=2): total = 1 + 4 = 5. i=3 (3%3=0): total = 5 + 10 = 15, then break loop; exits the for loop immediately before i=4 and i=5 ever run!",
+    traceHeaders: ["i", "i % 3", "Branch", "total (after)"],
+    traceRows: [
+      ["1", "1", "case 1 (+1, break switch)", "1"],
+      ["2", "2", "case 2 (+2*2=4, break switch)", "5"],
+      ["3", "0", "case 0 (+10, break loop -> exits for)", "15"]
+    ]
+  },
+  {
+    id: 46,
+    level: "Advanced",
+    topic: "arrays",
+    topicLabel: "1D array · for",
+    focus: "Symmetric index folding past array midpoint (double mutation)",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 3, 4, 5};
+        for (int i = 0; i < arr.length; i++) {
+            int j = arr.length - 1 - i;
+            arr[i] = arr[i] + arr[j];
+        }
+        System.out.println(arr[0] + " " + arr[2] + " " + arr[4]);
+    }
+}`,
+    options: ["6 6 6", "6 6 11", "6 3 11", "11 6 11"],
+    correctIndex: 1,
+    explanation:
+      "Because the loop runs all the way to arr.length (not arr.length / 2), the first half overwrites arr[0], arr[1], arr[2] BEFORE the second half reads them! At i=0: arr[0]=1+5=6; i=1: arr[1]=2+4=6; i=2: arr[2]=3+3=6; i=3: arr[3]=4+arr[1](6)=10; i=4: arr[4]=5+arr[0](6)=11.",
+    traceHeaders: ["i", "j = 4 - i", "arr[i] + arr[j]", "arr snapshot"],
+    traceRows: [
+      ["0", "4", "1 + 5 = 6", "[6, 2, 3, 4, 5]"],
+      ["1", "3", "2 + 4 = 6", "[6, 6, 3, 4, 5]"],
+      ["2", "2", "3 + 3 = 6", "[6, 6, 6, 4, 5]"],
+      ["3", "1", "4 + 6 (mutated!) = 10", "[6, 6, 6, 10, 5]"],
+      ["4", "0", "5 + 6 (mutated!) = 11", "[6, 6, 6, 10, 11]"]
+    ]
+  },
+  {
+    id: 47,
+    level: "Advanced",
+    topic: "2d-arrays",
+    topicLabel: "2D array · nested for",
+    focus: "In-place 2D grid propagation depending on top & left neighbors",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[][] g = {
+            {1, 2, 3},
+            {4, 1, 2},
+            {2, 3, 1}
+        };
+        for (int r = 1; r < g.length; r++) {
+            for (int c = 1; c < g[r].length; c++) {
+                g[r][c] += Math.min(g[r - 1][c], g[r][c - 1]);
+            }
+        }
+        System.out.println(g[1][2] + " " + g[2][1] + " " + g[2][2]);
+    }
+}`,
+    options: ["5 5 6", "5 4 5", "4 5 6", "5 5 5"],
+    correctIndex: 0,
+    explanation:
+      "Each cell adds the minimum of its top neighbor and already-updated left neighbor: g[1][1] = 1 + min(2, 4) = 3; g[1][2] = 2 + min(3, 3) = 5; g[2][1] = 3 + min(3, 2) = 5; g[2][2] = 1 + min(5, 5) = 6.",
+    traceHeaders: ["(r, c)", "g[r][c] old", "top g[r-1][c], left g[r][c-1]", "g[r][c] new"],
+    traceRows: [
+      ["(1, 1)", "1", "min(2, 4) = 2", "1 + 2 = 3"],
+      ["(1, 2)", "2", "min(3, 3) = 3", "2 + 3 = 5"],
+      ["(2, 1)", "3", "min(3, 2) = 2", "3 + 2 = 5"],
+      ["(2, 2)", "1", "min(5, 5) = 5", "1 + 5 = 6"]
+    ]
+  },
+  {
+    id: 48,
+    level: "Advanced",
+    topic: "2d-arrays",
+    topicLabel: "2D array · for-each + while",
+    focus: "2D for-each with inner while reduction & conditional break",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[][] m = {
+            {12, 7, 9},
+            {5, 14, 3},
+            {8, 6, 11}
+        };
+        int score = 0;
+        for (int[] row : m) {
+            for (int val : row) {
+                while (val > 5) {
+                    if (val % 2 == 0) {
+                        val /= 2;
+                        score++;
+                    } else {
+                        val -= 3;
+                        score += 2;
+                        break;
+                    }
+                }
+            }
+        }
+        System.out.println(score);
+    }
+}`,
+    options: ["11", "13", "15", "17"],
+    correctIndex: 1,
+    explanation:
+      "Even values halve (+1) while >5, whereas odd values >5 add +2 once and immediately break the while loop: 12->6->3 (+2); 7 (+2, break); 9 (+2, break); 5 (skipped); 14->7 (+1, +2 break = +3); 3 (skipped); 8->4 (+1); 6->3 (+1); 11 (+2, break). Total = 2+2+2+0+3+0+1+1+2 = 13.",
+    traceHeaders: ["Row", "Element traces (> 5)", "Score added", "Cumulative score"],
+    traceRows: [
+      ["0", "12->6->3 (+2); 7 (break:+2); 9 (break:+2)", "6", "6"],
+      ["1", "5 (0); 14->7 (+1, break:+2); 3 (0)", "3", "9"],
+      ["2", "8->4 (+1); 6->3 (+1); 11 (break:+2)", "4", "13"]
+    ]
+  },
+  {
+    id: 49,
+    level: "Advanced",
+    topic: "arrays",
+    topicLabel: "1D array · while",
+    focus: "Short-circuit OR with post-increment side effect in loop condition",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[] a = {4, 7, 3, 9, 2, 7};
+        int i = 0, sum = 0;
+        while (i < a.length - 1 && (a[i] % 2 == 0 || a[i++] > 5)) {
+            sum += a[i];
+            i++;
+        }
+        System.out.println(sum + " " + i);
+    }
+}`,
+    options: ["12 3", "9 5", "20 5", "16 5"],
+    correctIndex: 1,
+    explanation:
+      "When a[i] is even, || short-circuits and a[i++] > 5 is NOT evaluated. When a[i] is odd, a[i++] > 5 runs and increments i BEFORE the loop body reads a[i]! i=0 (4 even): sum=4, i=1. i=1 (7 odd, 7>5 true -> i becomes 2!): body adds a[2]=3 (sum=7), i=3. i=3 (9 odd, 9>5 true -> i becomes 4!): body adds a[4]=2 (sum=9), i=5. Loop exits at i < 5 false.",
+    traceHeaders: ["i (check start)", "a[i] % 2 == 0", "RHS a[i++] > 5", "Body reads a[i]", "sum & next i"],
+    traceRows: [
+      ["0", "4 even (true)", "skipped (short-circuit)", "a[0] = 4", "sum=4, i=1"],
+      ["1", "7 odd (false)", "7 > 5 true (i -> 2!)", "a[2] = 3", "sum=7, i=3"],
+      ["3", "9 odd (false)", "9 > 5 true (i -> 4!)", "a[4] = 2", "sum=9, i=5 (exit)"]
+    ]
+  },
+  {
+    id: 50,
+    level: "Advanced",
+    topic: "2d-arrays",
+    topicLabel: "2D array · missing line",
+    focus: "Find the missing line — symmetric matrix check with labeled break",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code checks whether m is symmetric and prints false?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        int[][] m = {
+            {1, 4, 7},
+            {4, 2, 9},
+            {7, 8, 3}
+        };
+        boolean symmetric = true;
+        outer:
+        for (int i = 0; i < m.length; i++) {
+            for (int j = i + 1; j < m.length; j++) {
+                // ____ MISSING LINE ____
+            }
+        }
+        System.out.println(symmetric);
+    }
+}`,
+    options: [
+      "if (m[i][j] == m[j][i]) { symmetric = false; break outer; }",
+      "if (m[i][j] != m[j][i]) { symmetric = false; break outer; }",
+      "if (m[i][j] != m[j][i]) { symmetric = true; break; }",
+      "if (m[i][j] != m[i][i]) { symmetric = false; break outer; }"
+    ],
+    correctIndex: 1,
+    explanation:
+      "A square matrix is symmetric only if m[i][j] == m[j][i] for every upper-triangular pair (j > i). Upon finding any mismatch m[i][j] != m[j][i] (here m[1][2] = 9 != m[2][1] = 8), we set symmetric = false and break outer; immediately.",
+    traceHeaders: ["(i, j)", "m[i][j] vs m[j][i]", "Mismatch?", "symmetric / Action"],
+    traceRows: [
+      ["(0, 1)", "m[0][1]=4 vs m[1][0]=4", "no", "true"],
+      ["(0, 2)", "m[0][2]=7 vs m[2][0]=7", "no", "true"],
+      ["(1, 2)", "m[1][2]=9 vs m[2][1]=8", "yes!", "false -> break outer"]
+    ]
   }
 ];
