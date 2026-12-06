@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infosys Trainee Evaluation — Java Loops MCQ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">INFY</div>
+        <div>
+          <h1>Java Loops — Internal Evaluation</h1>
+          <p class="subtitle">for · while · do-while · nested loops (10 MCQs)</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="mode-switch" role="tablist" aria-label="Application Mode">
+          <button id="btn-discussion-mode" class="mode-btn active" role="tab" aria-selected="true">
+            Discussion Mode
+          </button>
+          <button id="btn-quiz-mode" class="mode-btn" role="tab" aria-selected="false">
+            Evaluation Mode
+          </button>
+        </div>
+        <button id="btn-theme" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          ☀️
+        </button>
+        <button id="btn-reset" class="secondary-btn" title="Reset answers">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter & Navigator Bar -->
+    <section class="toolbar" aria-label="Filters and Question Navigation">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="filter-level">Level:</label>
+          <select id="filter-level">
+            <option value="all">All Levels</option>
+            <option value="Basic">Basic</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-topic">Loop Type:</label>
+          <select id="filter-topic">
+            <option value="all">All Topics</option>
+            <option value="for">for loop</option>
+            <option value="while">while loop</option>
+            <option value="do-while">do-while loop</option>
+            <option value="nested">nested loop</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="question-nav" class="question-nav" aria-label="Question Selector"></div>
+    </section>
+
+    <!-- Quiz Summary Banner (shown in Evaluation Mode after submission) -->
+    <section id="score-banner" class="score-banner hidden" aria-live="polite">
+      <div class="score-main">
+        <div>
+          <span class="score-label">Evaluation Result</span>
+          <h2 id="score-value">0 / 10</h2>
+        </div>
+        <div id="score-breakdown" class="score-breakdown"></div>
+      </div>
+      <button id="btn-retake" class="primary-btn">Retake Evaluation</button>
+    </section>
+
+    <!-- Question Card -->
+    <article id="question-card" class="question-card">
+      <div class="card-header">
+        <div class="badges">
+          <span id="q-number" class="badge badge-num">Q1</span>
+          <span id="q-level" class="badge badge-level">Basic</span>
+          <span id="q-topic" class="badge badge-topic">for loop</span>
+        </div>
+        <span id="q-focus" class="focus-tag"></span>
+      </div>
+
+      <h2 id="q-prompt" class="q-prompt"></h2>
+
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span>Java Snippet</span>
+          <button id="btn-copy-code" class="copy-btn" type="button">Copy Code</button>
+        </div>
+        <pre class="code-block"><code id="q-code"></code></pre>
+      </div>
+
+      <div id="options-list" class="options-list" role="radiogroup" aria-label="Answer Options"></div>
+
+      <!-- Action Footer -->
+      <div class="card-footer">
+        <div class="nav-buttons">
+          <button id="btn-prev" class="secondary-btn" type="button">← Previous</button>
+          <button id="btn-next" class="secondary-btn" type="button">Next →</button>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btn-reveal" class="primary-btn" type="button">
+            Reveal Answer &amp; Dry-Run
+          </button>
+          <button id="btn-submit-quiz" class="primary-btn hidden" type="button">
+            Submit Evaluation
+          </button>
+        </div>
+      </div>
+
+      <!-- Explanation & Dry-Run Trace -->
+      <section id="explanation-panel" class="explanation-panel hidden" aria-live="polite">
+        <div class="exp-header">
+          <span id="exp-verdict" class="exp-verdict"></span>
+        </div>
+        <p id="exp-text" class="exp-text"></p>
+
+        <div class="trace-box">
+          <h3>Step-by-Step Dry-Run Trace</h3>
+          <div class="table-scroll">
+            <table id="trace-table" class="trace-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <footer class="shortcuts-hint">
+      <span>Keyboard shortcuts (Discussion Mode): <kbd>←</kbd> <kbd>→</kbd> Navigate · <kbd>R</kbd> Reveal/Hide Answer · <kbd>1</kbd>–<kbd>4</kbd> Select Option</span>
+    </footer>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
