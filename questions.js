@@ -409,5 +409,286 @@ System.out.println(digits);`,
       ["3", "3", "true", "continue (skips 33)"],
       ["3", "1, 2", "false", "prints 31 32"]
     ]
+  },
+  {
+    id: 16,
+    level: "Intermediate",
+    topic: "for",
+    topicLabel: "for loop",
+    focus: "Multiple loop variables with comma operator",
+    prompt: "What will be the output of the following Java code?",
+    code: `int count = 0;
+for (int i = 1, j = 10; i < j; i += 2, j -= 3) {
+    count++;
+}
+System.out.println(count);`,
+    options: ["1", "2", "3", "4"],
+    correctIndex: 1,
+    explanation:
+      "A for loop can initialize and update multiple variables separated by commas. Iteration 1: (1 < 10) is true, count = 1, then i = 3, j = 7. Iteration 2: (3 < 7) is true, count = 2, then i = 5, j = 4. Next check (5 < 4) is false, so the loop exits.",
+    traceHeaders: ["Check #", "i", "j", "i < j", "count (after)"],
+    traceRows: [
+      ["1", "1", "10", "true", "1 (i->3, j->7)"],
+      ["2", "3", "7", "true", "2 (i->5, j->4)"],
+      ["3", "5", "4", "false (exit)", "2"]
+    ]
+  },
+  {
+    id: 17,
+    level: "Intermediate",
+    topic: "while",
+    topicLabel: "while loop · missing line",
+    focus: "Find the missing line — Euclidean GCD",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code computes and prints 6 (the GCD of 48 and 18)?",
+    code: `int a = 48, b = 18;
+while (b != 0) {
+    int temp = b;
+    // ____ MISSING LINE ____
+    a = temp;
+}
+System.out.println(a);`,
+    options: ["b = a / b;", "b = a % b;", "b = temp % a;", "b -= a;"],
+    correctIndex: 1,
+    explanation:
+      "Euclidean algorithm replaces (a, b) with (b, a % b) until b becomes 0. Storing b in temp first allows b = a % b; before assigning a = temp;.",
+    traceHeaders: ["Iteration", "a (start)", "b (start)", "b = a % b", "a = temp"],
+    traceRows: [
+      ["1", "48", "18", "48 % 18 = 12", "18"],
+      ["2", "18", "12", "18 % 12 = 6", "12"],
+      ["3", "12", "6", "12 % 6 = 0", "6 (exit)"]
+    ]
+  },
+  {
+    id: 18,
+    level: "Intermediate",
+    topic: "do-while",
+    topicLabel: "do-while loop",
+    focus: "Post-decrement inside while condition",
+    prompt: "What will be the output of the following Java code?",
+    code: `int x = 3;
+do {
+    System.out.print(x + " ");
+} while (x-- > 0);`,
+    options: ["3 2 1", "3 2 1 0", "2 1 0", "3 2"],
+    correctIndex: 1,
+    explanation:
+      "Post-decrement (x--) compares the current value of x against 0 first, then decrements x. When x is 1, (1 > 0) is true and x becomes 0, so the loop runs once more and prints 0 before (0 > 0) evaluates to false.",
+    traceHeaders: ["Iteration", "Printed", "Condition tested", "x (after x--)"],
+    traceRows: [
+      ["1", "3", "3 > 0 (true)", "2"],
+      ["2", "2", "2 > 0 (true)", "1"],
+      ["3", "1", "1 > 0 (true)", "0"],
+      ["4", "0", "0 > 0 (false, exit)", "-1"]
+    ]
+  },
+  {
+    id: 19,
+    level: "Intermediate",
+    topic: "nested",
+    topicLabel: "nested loop",
+    focus: "Unique pair iteration with j = i + 1",
+    prompt: "What will be the output of the following Java code?",
+    code: `int count = 0;
+for (int i = 1; i <= 4; i++) {
+    for (int j = i + 1; j <= 4; j++) {
+        if ((i + j) % 2 == 0) {
+            count++;
+        }
+    }
+}
+System.out.println(count);`,
+    options: ["2", "3", "4", "6"],
+    correctIndex: 0,
+    explanation:
+      "The inner loop checks unordered pairs (i, j) with i < j from {1, 2, 3, 4}: (1,2), (1,3), (1,4), (2,3), (2,4), (3,4). Only (1,3) -> 4 and (2,4) -> 6 have even sums, so count is 2.",
+    traceHeaders: ["i", "j values checked", "Pairs with even (i + j)", "count"],
+    traceRows: [
+      ["1", "2, 3, 4", "(1, 3)", "1"],
+      ["2", "3, 4", "(2, 4)", "2"],
+      ["3", "4", "none", "2"],
+      ["4", "— (5 <= 4 false)", "none", "2"]
+    ]
+  },
+  {
+    id: 20,
+    level: "Intermediate",
+    topic: "for",
+    topicLabel: "for loop",
+    focus: "Modifying loop counter inside loop body",
+    prompt: "What will be the output of the following Java code?",
+    code: `int sum = 0;
+for (int i = 1; i <= 6; i++) {
+    if (i % 2 == 0) {
+        i++;
+    }
+    sum += i;
+}
+System.out.println(sum);`,
+    options: ["9", "12", "16", "21"],
+    correctIndex: 2,
+    explanation:
+      "When i is even (2, 4, 6), i++ inside the body advances i to 3, 5, and 7 respectively before adding to sum, and the for-header i++ runs afterward. Thus sum adds 1 + 3 + 5 + 7 = 16.",
+    traceHeaders: ["i (at check)", "i % 2 == 0", "i (added to sum)", "sum", "i (after header i++)"],
+    traceRows: [
+      ["1", "false", "1", "1", "2"],
+      ["2", "true (i++ -> 3)", "3", "4", "4"],
+      ["4", "true (i++ -> 5)", "5", "9", "6"],
+      ["6", "true (i++ -> 7)", "7", "16", "8 (exit)"]
+    ]
+  },
+  {
+    id: 21,
+    level: "Advanced",
+    topic: "nested",
+    topicLabel: "nested loop",
+    focus: "Labeled break exiting outer loop",
+    prompt: "What will be the output of the following Java code?",
+    code: `int total = 0;
+outer:
+for (int i = 1; i <= 3; i++) {
+    for (int j = 1; j <= 3; j++) {
+        if (i + j == 4) {
+            break outer;
+        }
+        total += j;
+    }
+}
+System.out.println(total);`,
+    options: ["3", "4", "6", "18"],
+    correctIndex: 0,
+    explanation:
+      "When i = 1: j = 1 adds 1 (total = 1), j = 2 adds 2 (total = 3), and j = 3 satisfies (1 + 3 == 4). break outer; immediately exits the outer loop as well, so total stays 3.",
+    traceHeaders: ["i", "j", "i + j == 4", "total / Action"],
+    traceRows: [
+      ["1", "1", "false (2)", "total = 0 + 1 = 1"],
+      ["1", "2", "false (3)", "total = 1 + 2 = 3"],
+      ["1", "3", "true (4)", "break outer (exits both loops)"]
+    ]
+  },
+  {
+    id: 22,
+    level: "Advanced",
+    topic: "nested",
+    topicLabel: "nested loop",
+    focus: "Labeled continue skipping to outer iteration",
+    prompt: "What will be the output of the following Java code?",
+    code: `int sum = 0;
+outer:
+for (int i = 1; i <= 3; i++) {
+    for (int j = 1; j <= 3; j++) {
+        if (j == 2) {
+            continue outer;
+        }
+        sum += i * j;
+    }
+}
+System.out.println(sum);`,
+    options: ["3", "6", "12", "24"],
+    correctIndex: 1,
+    explanation:
+      "For each outer i (1, 2, 3), j = 1 adds i * 1 to sum. When j == 2, continue outer; abandons the rest of the inner loop (including j = 3) and proceeds directly to i++. Thus sum = 1 + 2 + 3 = 6.",
+    traceHeaders: ["i", "j", "j == 2", "Action / sum"],
+    traceRows: [
+      ["1", "1", "false", "sum = 0 + 1 = 1"],
+      ["1", "2", "true", "continue outer (i -> 2)"],
+      ["2", "1", "false", "sum = 1 + 2 = 3"],
+      ["2", "2", "true", "continue outer (i -> 3)"],
+      ["3", "1", "false", "sum = 3 + 3 = 6"],
+      ["3", "2", "true", "continue outer (i -> 4, exit)"]
+    ]
+  },
+  {
+    id: 23,
+    level: "Advanced",
+    topic: "while",
+    topicLabel: "while loop · missing line",
+    focus: "Find the missing line — binary to decimal",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code converts binary 1011 to decimal and prints 11?",
+    code: `int bin = 1011;
+int dec = 0;
+int base = 1;
+while (bin > 0) {
+    int last = bin % 10;
+    dec += last * base;
+    // ____ MISSING LINE ____
+    bin /= 10;
+}
+System.out.println(dec);`,
+    options: ["base += 2;", "base *= 2;", "base *= 10;", "base++;"],
+    correctIndex: 1,
+    explanation:
+      "Each binary digit position represents a power of 2 (1, 2, 4, 8, ...). Multiplying base by 2 (base *= 2;) after each digit computes 1*1 + 1*2 + 0*4 + 1*8 = 11.",
+    traceHeaders: ["Iteration", "bin", "last", "dec (after)", "base (after *= 2)"],
+    traceRows: [
+      ["1", "1011", "1", "0 + 1*1 = 1", "2"],
+      ["2", "101", "1", "1 + 1*2 = 3", "4"],
+      ["3", "10", "0", "3 + 0*4 = 3", "8"],
+      ["4", "1", "1", "3 + 1*8 = 11", "16 (bin=0, exit)"]
+    ]
+  },
+  {
+    id: 24,
+    level: "Advanced",
+    topic: "do-while",
+    topicLabel: "nested + do-while",
+    focus: "Shared state modified by nested while & do-while",
+    prompt: "What will be the output of the following Java code?",
+    code: `int n = 10;
+int steps = 0;
+while (n > 1) {
+    do {
+        n -= 3;
+        steps++;
+    } while (n > 5);
+    n += 1;
+}
+System.out.println(steps + " " + n);`,
+    options: ["3 1", "4 1", "4 0", "5 1"],
+    correctIndex: 1,
+    explanation:
+      "Outer 1 (n=10): do-while runs twice (10->7->4, steps=2), then n += 1 makes n=5. Outer 2 (n=5): do-while runs once (5->2, steps=3), then n=3. Outer 3 (n=3): do-while runs once (3->0, steps=4), then n=1. Now (1 > 1) is false, printing 4 1.",
+    traceHeaders: ["Outer iter", "n (start)", "Inner do-while (n -= 3)", "steps", "n (after n += 1)"],
+    traceRows: [
+      ["1", "10", "10->7 (>5), 7->4 (<=5)", "2", "5"],
+      ["2", "5", "5->2 (<=5)", "3", "3"],
+      ["3", "3", "3->0 (<=5)", "4", "1 (exit)"]
+    ]
+  },
+  {
+    id: 25,
+    level: "Advanced",
+    topic: "nested",
+    topicLabel: "nested loop · missing line",
+    focus: "Find the missing line — count primes from 2 to 10",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code counts prime numbers from 2 to 10 and prints 4?",
+    code: `int primes = 0;
+for (int n = 2; n <= 10; n++) {
+    boolean isPrime = true;
+    for (int d = 2; d * d <= n; d++) {
+        // ____ MISSING LINE ____
+    }
+    if (isPrime) {
+        primes++;
+    }
+}
+System.out.println(primes);`,
+    options: [
+      "if (n % d == 0) { isPrime = false; break; }",
+      "if (n % d != 0) { isPrime = false; break; }",
+      "if (n % d == 0) { isPrime = true; continue; }",
+      "if (d % n == 0) { isPrime = false; break; }"
+    ],
+    correctIndex: 0,
+    explanation:
+      "If any divisor d (where 2 <= d <= sqrt(n)) divides n evenly (n % d == 0), n is composite, so we set isPrime = false and break out of the inner loop. Primes found in [2..10] are 2, 3, 5, 7 (count = 4).",
+    traceHeaders: ["n", "d checked (d*d <= n)", "Divisible (n % d == 0)?", "isPrime", "primes"],
+    traceRows: [
+      ["2, 3", "none (4 > n)", "—", "true", "2"],
+      ["4", "d = 2", "yes (4 % 2 == 0 -> break)", "false", "2"],
+      ["5", "d = 2", "no", "true", "3"],
+      ["6", "d = 2", "yes (break)", "false", "3"],
+      ["7", "d = 2", "no", "true", "4"],
+      ["8, 9, 10", "d = 2 or 3", "yes (break)", "false", "4"]
+    ]
   }
 ];
