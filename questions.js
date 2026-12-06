@@ -270,5 +270,144 @@ System.out.println(result);`,
       ["2", "3", "false", "4 + 3 = 7 (j->4)", "4 <= 3 (false)"],
       ["3", "3", "false", "7 + 3 = 10 (j->4)", "4 <= 3 (false)"]
     ]
+  },
+  {
+    id: 11,
+    level: "Basic",
+    topic: "while",
+    topicLabel: "while loop · missing line",
+    focus: "Find the missing line — reverse step update",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints 10 8 6 4 2?",
+    code: `int i = 10;
+while (i >= 2) {
+    System.out.print(i + " ");
+    // ____ MISSING LINE ____
+}`,
+    options: ["i += 2;", "i -= 2;", "i--;", "i /= 2;"],
+    correctIndex: 1,
+    explanation:
+      "Starting at i = 10 and stepping down by 2 (i -= 2;) produces 10, 8, 6, 4, 2. When i becomes 0, (0 >= 2) is false and the loop terminates.",
+    traceHeaders: ["Iteration", "i (before print)", "Printed", "i (after i -= 2)", "i >= 2"],
+    traceRows: [
+      ["1", "10", "10", "8", "true"],
+      ["2", "8", "8", "6", "true"],
+      ["3", "6", "6", "4", "true"],
+      ["4", "4", "4", "2", "true"],
+      ["5", "2", "2", "0", "false (exit)"]
+    ]
+  },
+  {
+    id: 12,
+    level: "Basic",
+    topic: "for",
+    topicLabel: "for loop · missing line",
+    focus: "Find the missing line — factorial accumulator",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints 120 (factorial of 5)?",
+    code: `int fact = 1;
+for (int i = 1; i <= 5; i++) {
+    // ____ MISSING LINE ____
+}
+System.out.println(fact);`,
+    options: ["fact += i;", "fact = i * i;", "fact *= i;", "fact = fact * 5;"],
+    correctIndex: 2,
+    explanation:
+      "To compute 5! = 1 * 2 * 3 * 4 * 5, fact must be multiplied by the loop counter i on every iteration using fact *= i;. Using fact += i; would instead compute 1 + 15 = 16.",
+    traceHeaders: ["Iteration", "i", "Operation", "fact (after)"],
+    traceRows: [
+      ["1", "1", "1 * 1", "1"],
+      ["2", "2", "1 * 2", "2"],
+      ["3", "3", "2 * 3", "6"],
+      ["4", "4", "6 * 4", "24"],
+      ["5", "5", "24 * 5", "120"]
+    ]
+  },
+  {
+    id: 13,
+    level: "Intermediate",
+    topic: "while",
+    topicLabel: "while loop · missing line",
+    focus: "Find the missing line — reverse a number",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code reverses num = 1234 and prints 4321?",
+    code: `int num = 1234;
+int rev = 0;
+while (num > 0) {
+    int digit = num % 10;
+    // ____ MISSING LINE ____
+    num /= 10;
+}
+System.out.println(rev);`,
+    options: [
+      "rev += digit;",
+      "rev = rev * 10 + digit;",
+      "rev = digit * 10 + rev;",
+      "rev = num * 10 + digit;"
+    ],
+    correctIndex: 1,
+    explanation:
+      "Multiplying rev by 10 shifts previously extracted digits one place to the left before appending the new last digit: rev = rev * 10 + digit;.",
+    traceHeaders: ["Iteration", "num (start)", "digit = num % 10", "rev = rev * 10 + digit", "num /= 10"],
+    traceRows: [
+      ["1", "1234", "4", "0 * 10 + 4 = 4", "123"],
+      ["2", "123", "3", "4 * 10 + 3 = 43", "12"],
+      ["3", "12", "2", "43 * 10 + 2 = 432", "1"],
+      ["4", "1", "1", "432 * 10 + 1 = 4321", "0 (exit)"]
+    ]
+  },
+  {
+    id: 14,
+    level: "Intermediate",
+    topic: "do-while",
+    topicLabel: "do-while loop · missing line",
+    focus: "Find the missing line — count digits",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints 3 (number of digits in 508)?",
+    code: `int n = 508;
+int digits = 0;
+do {
+    digits++;
+    // ____ MISSING LINE ____
+} while (n > 0);
+System.out.println(digits);`,
+    options: ["n %= 10;", "n -= 10;", "n /= 10;", "n--;"],
+    correctIndex: 2,
+    explanation:
+      "Integer division n /= 10; removes the rightmost digit on each iteration (508 -> 50 -> 5 -> 0). Using do-while also ensures n = 0 counts as 1 digit.",
+    traceHeaders: ["Iteration", "digits", "n /= 10", "n > 0"],
+    traceRows: [
+      ["1", "1", "508 / 10 = 50", "true"],
+      ["2", "2", "50 / 10 = 5", "true"],
+      ["3", "3", "5 / 10 = 0", "false (exit)"]
+    ]
+  },
+  {
+    id: 15,
+    level: "Advanced",
+    topic: "nested",
+    topicLabel: "nested loop · missing line",
+    focus: "Find the missing line — skip diagonal pairs",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so the code prints 12 13 21 23 31 32?",
+    code: `for (int i = 1; i <= 3; i++) {
+    for (int j = 1; j <= 3; j++) {
+        // ____ MISSING LINE ____
+        System.out.print(i + "" + j + " ");
+    }
+}`,
+    options: [
+      "if (i == j) break;",
+      "if (i == j) continue;",
+      "if (i != j) continue;",
+      "if (i == j) return;"
+    ],
+    correctIndex: 1,
+    explanation:
+      "Using if (i == j) continue; skips printing only when i equals j (11, 22, 33) and continues the inner loop to remaining j values. In contrast, break (as in Q8) would exit the inner loop early and skip 12 and 13.",
+    traceHeaders: ["i", "j", "i == j", "Action / Output"],
+    traceRows: [
+      ["1", "1", "true", "continue (skips 11)"],
+      ["1", "2, 3", "false", "prints 12 13"],
+      ["2", "2", "true", "continue (skips 22)"],
+      ["2", "1, 3", "false", "prints 21 23"],
+      ["3", "3", "true", "continue (skips 33)"],
+      ["3", "1, 2", "false", "prints 31 32"]
+    ]
   }
 ];

@@ -449,6 +449,15 @@ button {
 .tok-type { color: #38bdf8; }
 .tok-num { color: #fb923c; }
 .tok-str { color: #4ade80; }
+.tok-missing {
+  display: inline-block;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px dashed #f59e0b;
+  color: #fbbf24;
+  border-radius: 5px;
+  padding: 0 0.45rem;
+  font-weight: 600;
+}
 
 /* Options */
 .options-list {

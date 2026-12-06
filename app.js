@@ -51,6 +51,10 @@
   }
 
   function highlightJavaLine(line) {
+    const missingMatch = line.match(/^(\s*)(\/\/.*MISSING LINE.*)$/);
+    if (missingMatch) {
+      return `${escapeHtml(missingMatch[1])}<span class="tok-missing">${escapeHtml(missingMatch[2])}</span>`;
+    }
     const tokens = [];
     let out = escapeHtml(line);
     out = out.replace(/"([^"]*)"/g, (_, s) => {
