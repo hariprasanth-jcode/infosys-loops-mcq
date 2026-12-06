@@ -11,8 +11,13 @@ for (int i = 1; i <= 5; i += 2) {
     sum += i;
 }
 System.out.println(sum);`,
-    options: ["6", "9", "10", "15"],
-    correctIndex: 1,
+    options: [
+      "6",
+      "10",
+      "9",
+      "15"
+    ],
+    correctIndex: 2,
     explanation:
       "The loop starts at i = 1 and increments by 2 each iteration (i += 2). It executes for i = 1, 3, and 5. When i becomes 7, the condition (7 <= 5) is false and the loop terminates. Thus, sum = 1 + 3 + 5 = 9.",
     traceHeaders: ["Iteration", "i (before check)", "i <= 5", "sum (after)", "i (after update)"],
@@ -35,8 +40,13 @@ do {
     System.out.print(x + " ");
     x++;
 } while (x < 10);`,
-    options: ["Nothing is printed", "10", "10 11", "Infinite loop"],
-    correctIndex: 1,
+    options: [
+      "10",
+      "Nothing is printed",
+      "10 11",
+      "Infinite loop"
+    ],
+    correctIndex: 0,
     explanation:
       "A do-while loop is exit-controlled: the body executes at least once before evaluating the condition. It prints 10, increments x to 11, then checks (11 < 10) which is false, ending the loop.",
     traceHeaders: ["Iteration", "x (at start)", "Printed", "x (after x++)", "x < 10"],
@@ -55,7 +65,12 @@ do {
 while (i++ <= 3) {
     System.out.print(i + " ");
 }`,
-    options: ["1 2 3", "2 3 4", "1 2 3 4", "2 3"],
+    options: [
+      "1 2 3",
+      "2 3 4",
+      "1 2 3 4",
+      "2 3"
+    ],
     correctIndex: 1,
     explanation:
       "Post-increment (i++) compares the current value of i against 3 first, and immediately increments i before entering the loop body. So when 1 <= 3 is true, i becomes 2 before printing. This repeats for 2 <= 3 (prints 3) and 3 <= 3 (prints 4).",
@@ -79,7 +94,12 @@ for (i = 0; i < 5; i++);
 {
     System.out.println(i);
 }`,
-    options: ["0 1 2 3 4", "4", "5", "Compilation error"],
+    options: [
+      "0 1 2 3 4",
+      "4",
+      "5",
+      "Compilation error"
+    ],
     correctIndex: 2,
     explanation:
       "The semicolon right after the for header terminates the loop with an empty body. The loop runs 5 times until i becomes 5 (failing i < 5). Because i was declared outside the loop, it remains in scope and the standalone block prints 5 once.",
@@ -109,10 +129,10 @@ while (i < 4) {
     options: [
       "Prints 0 1 3",
       "Prints 0 1 2 3",
-      "Prints 0 1 and enters an infinite loop",
-      "Compilation error"
+      "Compilation error",
+      "Prints 0 1 and enters an infinite loop"
     ],
-    correctIndex: 2,
+    correctIndex: 3,
     explanation:
       "For i = 0 and i = 1, it prints 0 1 and increments i. When i becomes 2, (i == 2) is true and continue jumps directly back to while (i < 4), skipping both print and i++. Since i remains 2 forever, the loop never terminates.",
     traceHeaders: ["Iteration", "i (at start)", "i == 2", "Action", "i (at end)"],
@@ -140,8 +160,13 @@ do {
     }
 } while (num > 1);
 System.out.println(count + " " + num);`,
-    options: ["2 1", "3 -1", "2 0", "3 1"],
-    correctIndex: 0,
+    options: [
+      "3 1",
+      "3 -1",
+      "2 0",
+      "2 1"
+    ],
+    correctIndex: 3,
     explanation:
       "In iteration 1, num becomes 3 and count becomes 1 (3 > 1 is true). In iteration 2, num becomes 1 and count becomes 2. Since num <= 0 is false, break is not triggered; then while (1 > 1) evaluates to false and the loop exits cleanly, printing 2 1.",
     traceHeaders: ["Iteration", "num (after -=2)", "count", "num <= 0", "num > 1"],
@@ -162,8 +187,13 @@ System.out.println(count + " " + num);`,
         System.out.print("*");
     }
 }`,
-    options: ["4", "6", "10", "16"],
-    correctIndex: 2,
+    options: [
+      "10",
+      "6",
+      "4",
+      "16"
+    ],
+    correctIndex: 0,
     explanation:
       "The inner loop runs i times for each outer iteration i = 1, 2, 3, 4. Total '*' printed = 1 + 2 + 3 + 4 = 10.",
     traceHeaders: ["Outer i", "Inner j values", "Stars printed", "Cumulative"],
@@ -191,11 +221,11 @@ System.out.println(count + " " + num);`,
 }`,
     options: [
       "12 13 21 23 31 32",
-      "21 31 32",
       "11 22 33",
+      "21 31 32",
       "Nothing is printed"
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       "An unlabeled break exits only the innermost loop. When i = 1, j = 1 hits i == j and breaks immediately. When i = 2, j = 1 prints 21, then j = 2 breaks. When i = 3, j = 1 and j = 2 print 31 32, then j = 3 breaks.",
     traceHeaders: ["i", "j", "i == j", "Action / Output"],
@@ -224,8 +254,13 @@ for (int i = 1; i <= 3; i++) {
     }
 }
 System.out.println(total);`,
-    options: ["18", "9", "3", "6"],
-    correctIndex: 2,
+    options: [
+      "18",
+      "3",
+      "9",
+      "6"
+    ],
+    correctIndex: 1,
     explanation:
       "Notice j = 1 is initialized outside the for loop and is never reset. During i = 1, the while loop runs for j = 1 and j = 2 (total = 1*1 + 1*2 = 3) and leaves j = 3. For i = 2 and i = 3, while (3 <= 2) is immediately false.",
     traceHeaders: ["i", "j (at start of while)", "j <= 2", "total (after)"],
@@ -257,8 +292,13 @@ for (int i = 1; i <= 3; i++) {
     } while (j <= 3);
 }
 System.out.println(result);`,
-    options: ["7", "10", "12", "14"],
-    correctIndex: 1,
+    options: [
+      "10",
+      "7",
+      "12",
+      "14"
+    ],
+    correctIndex: 0,
     explanation:
       "In a do-while loop, continue jumps directly to the while condition check. For i = 1: odd values 1 and 3 are added (result = 4). For i = 2: j = 2 is even so it increments to 3 and continues to while (3 <= 3), then adds 3 (result = 7). For i = 3: adds 3 (result = 10).",
     traceHeaders: ["i", "j", "j % 2 == 0", "result (after)", "while (j <= 3)"],
@@ -283,8 +323,13 @@ while (i >= 2) {
     System.out.print(i + " ");
     // ____ MISSING LINE ____
 }`,
-    options: ["i += 2;", "i -= 2;", "i--;", "i /= 2;"],
-    correctIndex: 1,
+    options: [
+      "i -= 2;",
+      "i += 2;",
+      "i--;",
+      "i /= 2;"
+    ],
+    correctIndex: 0,
     explanation:
       "Starting at i = 10 and stepping down by 2 (i -= 2;) produces 10, 8, 6, 4, 2. When i becomes 0, (0 >= 2) is false and the loop terminates.",
     traceHeaders: ["Iteration", "i (before print)", "Printed", "i (after i -= 2)", "i >= 2"],
@@ -308,8 +353,13 @@ for (int i = 1; i <= 5; i++) {
     // ____ MISSING LINE ____
 }
 System.out.println(fact);`,
-    options: ["fact += i;", "fact = i * i;", "fact *= i;", "fact = fact * 5;"],
-    correctIndex: 2,
+    options: [
+      "fact += i;",
+      "fact = i * i;",
+      "fact = fact * 5;",
+      "fact *= i;"
+    ],
+    correctIndex: 3,
     explanation:
       "To compute 5! = 1 * 2 * 3 * 4 * 5, fact must be multiplied by the loop counter i on every iteration using fact *= i;. Using fact += i; would instead compute 1 + 15 = 16.",
     traceHeaders: ["Iteration", "i", "Operation", "fact (after)"],
@@ -337,12 +387,12 @@ while (num > 0) {
 }
 System.out.println(rev);`,
     options: [
-      "rev += digit;",
       "rev = rev * 10 + digit;",
+      "rev += digit;",
       "rev = digit * 10 + rev;",
       "rev = num * 10 + digit;"
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
       "Multiplying rev by 10 shifts previously extracted digits one place to the left before appending the new last digit: rev = rev * 10 + digit;.",
     traceHeaders: ["Iteration", "num (start)", "digit = num % 10", "rev = rev * 10 + digit", "num /= 10"],
@@ -367,7 +417,12 @@ do {
     // ____ MISSING LINE ____
 } while (n > 0);
 System.out.println(digits);`,
-    options: ["n %= 10;", "n -= 10;", "n /= 10;", "n--;"],
+    options: [
+      "n %= 10;",
+      "n -= 10;",
+      "n /= 10;",
+      "n--;"
+    ],
     correctIndex: 2,
     explanation:
       "Integer division n /= 10; removes the rightmost digit on each iteration (508 -> 50 -> 5 -> 0). Using do-while also ensures n = 0 counts as 1 digit.",
@@ -393,11 +448,11 @@ System.out.println(digits);`,
 }`,
     options: [
       "if (i == j) break;",
-      "if (i == j) continue;",
       "if (i != j) continue;",
+      "if (i == j) continue;",
       "if (i == j) return;"
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       "Using if (i == j) continue; skips printing only when i equals j (11, 22, 33) and continues the inner loop to remaining j values. In contrast, break (as in Q8) would exit the inner loop early and skip 12 and 13.",
     traceHeaders: ["i", "j", "i == j", "Action / Output"],
@@ -422,8 +477,13 @@ for (int i = 1, j = 10; i < j; i += 2, j -= 3) {
     count++;
 }
 System.out.println(count);`,
-    options: ["1", "2", "3", "4"],
-    correctIndex: 1,
+    options: [
+      "2",
+      "1",
+      "3",
+      "4"
+    ],
+    correctIndex: 0,
     explanation:
       "A for loop can initialize and update multiple variables separated by commas. Iteration 1: (1 < 10) is true, count = 1, then i = 3, j = 7. Iteration 2: (3 < 7) is true, count = 2, then i = 5, j = 4. Next check (5 < 4) is false, so the loop exits.",
     traceHeaders: ["Check #", "i", "j", "i < j", "count (after)"],
@@ -447,8 +507,13 @@ while (b != 0) {
     a = temp;
 }
 System.out.println(a);`,
-    options: ["b = a / b;", "b = a % b;", "b = temp % a;", "b -= a;"],
-    correctIndex: 1,
+    options: [
+      "b = a % b;",
+      "b = a / b;",
+      "b = temp % a;",
+      "b -= a;"
+    ],
+    correctIndex: 0,
     explanation:
       "Euclidean algorithm replaces (a, b) with (b, a % b) until b becomes 0. Storing b in temp first allows b = a % b; before assigning a = temp;.",
     traceHeaders: ["Iteration", "a (start)", "b (start)", "b = a % b", "a = temp"],
@@ -469,7 +534,12 @@ System.out.println(a);`,
 do {
     System.out.print(x + " ");
 } while (x-- > 0);`,
-    options: ["3 2 1", "3 2 1 0", "2 1 0", "3 2"],
+    options: [
+      "3 2 1",
+      "3 2 1 0",
+      "2 1 0",
+      "3 2"
+    ],
     correctIndex: 1,
     explanation:
       "Post-decrement (x--) compares the current value of x against 0 first, then decrements x. When x is 1, (1 > 0) is true and x becomes 0, so the loop runs once more and prints 0 before (0 > 0) evaluates to false.",
@@ -497,7 +567,12 @@ for (int i = 1; i <= 4; i++) {
     }
 }
 System.out.println(count);`,
-    options: ["2", "3", "4", "6"],
+    options: [
+      "2",
+      "3",
+      "4",
+      "6"
+    ],
     correctIndex: 0,
     explanation:
       "The inner loop checks unordered pairs (i, j) with i < j from {1, 2, 3, 4}: (1,2), (1,3), (1,4), (2,3), (2,4), (3,4). Only (1,3) -> 4 and (2,4) -> 6 have even sums, so count is 2.",
@@ -524,8 +599,13 @@ for (int i = 1; i <= 6; i++) {
     sum += i;
 }
 System.out.println(sum);`,
-    options: ["9", "12", "16", "21"],
-    correctIndex: 2,
+    options: [
+      "9",
+      "16",
+      "12",
+      "21"
+    ],
+    correctIndex: 1,
     explanation:
       "When i is even (2, 4, 6), i++ inside the body advances i to 3, 5, and 7 respectively before adding to sum, and the for-header i++ runs afterward. Thus sum adds 1 + 3 + 5 + 7 = 16.",
     traceHeaders: ["i (at check)", "i % 2 == 0", "i (added to sum)", "sum", "i (after header i++)"],
@@ -554,8 +634,13 @@ for (int i = 1; i <= 3; i++) {
     }
 }
 System.out.println(total);`,
-    options: ["3", "4", "6", "18"],
-    correctIndex: 0,
+    options: [
+      "6",
+      "4",
+      "3",
+      "18"
+    ],
+    correctIndex: 2,
     explanation:
       "When i = 1: j = 1 adds 1 (total = 1), j = 2 adds 2 (total = 3), and j = 3 satisfies (1 + 3 == 4). break outer; immediately exits the outer loop as well, so total stays 3.",
     traceHeaders: ["i", "j", "i + j == 4", "total / Action"],
@@ -583,8 +668,13 @@ for (int i = 1; i <= 3; i++) {
     }
 }
 System.out.println(sum);`,
-    options: ["3", "6", "12", "24"],
-    correctIndex: 1,
+    options: [
+      "3",
+      "24",
+      "12",
+      "6"
+    ],
+    correctIndex: 3,
     explanation:
       "For each outer i (1, 2, 3), j = 1 adds i * 1 to sum. When j == 2, continue outer; abandons the rest of the inner loop (including j = 3) and proceeds directly to i++. Thus sum = 1 + 2 + 3 = 6.",
     traceHeaders: ["i", "j", "j == 2", "Action / sum"],
@@ -614,8 +704,13 @@ while (bin > 0) {
     bin /= 10;
 }
 System.out.println(dec);`,
-    options: ["base += 2;", "base *= 2;", "base *= 10;", "base++;"],
-    correctIndex: 1,
+    options: [
+      "base += 2;",
+      "base *= 10;",
+      "base *= 2;",
+      "base++;"
+    ],
+    correctIndex: 2,
     explanation:
       "Each binary digit position represents a power of 2 (1, 2, 4, 8, ...). Multiplying base by 2 (base *= 2;) after each digit computes 1*1 + 1*2 + 0*4 + 1*8 = 11.",
     traceHeaders: ["Iteration", "bin", "last", "dec (after)", "base (after *= 2)"],
@@ -643,8 +738,13 @@ while (n > 1) {
     n += 1;
 }
 System.out.println(steps + " " + n);`,
-    options: ["3 1", "4 1", "4 0", "5 1"],
-    correctIndex: 1,
+    options: [
+      "4 1",
+      "3 1",
+      "4 0",
+      "5 1"
+    ],
+    correctIndex: 0,
     explanation:
       "Outer 1 (n=10): do-while runs twice (10->7->4, steps=2), then n += 1 makes n=5. Outer 2 (n=5): do-while runs once (5->2, steps=3), then n=3. Outer 3 (n=3): do-while runs once (3->0, steps=4), then n=1. Now (1 > 1) is false, printing 4 1.",
     traceHeaders: ["Outer iter", "n (start)", "Inner do-while (n -= 3)", "steps", "n (after n += 1)"],
@@ -706,8 +806,13 @@ while (l <= r && ((arr[l] + arr[r]) % 2 == 0 || arr[l] < arr[r])) {
     r -= 2;
 }
 System.out.println(res + " " + l + " " + r);`,
-    options: ["4 2 3", "9 3 1", "3 2 3", "4 3 1"],
-    correctIndex: 0,
+    options: [
+      "4 3 1",
+      "9 3 1",
+      "3 2 3",
+      "4 2 3"
+    ],
+    correctIndex: 3,
     explanation:
       "At (l=0, r=7): 3+5=8 (even), res = 5-3 = 2, then l=1, r=5. At (l=1, r=5): 6+8=14 (even), res = 2 + (8-6) = 4, then l=2, r=3. At (l=2, r=3): 10+9=19 (odd) and 10 < 9 is false, so the loop exits with res=4, l=2, r=3.",
     traceHeaders: ["Step", "l, r", "arr[l], arr[r]", "(sum even) || (arr[l] < arr[r])", "res (after)", "next l, r"],
@@ -732,8 +837,13 @@ for (int i = 0; i < a.length - 1; i++) {
     }
 }
 System.out.println(a[1] + " " + a[3] + " " + a[4]);`,
-    options: ["3 4 9", "3 10 15", "3 7 12", "2 4 9"],
-    correctIndex: 0,
+    options: [
+      "3 10 15",
+      "3 4 9",
+      "3 7 12",
+      "2 4 9"
+    ],
+    correctIndex: 1,
     explanation:
       "i=0: a[1] becomes 1+2=3 (odd). i=1: a[2] becomes 3+3=6 (even!), so body i++ plus header i++ jumps i from 1 to 3, skipping i=2 and leaving a[3]=4 unchanged. i=3: a[4] becomes 4+5=9. Output: 3 4 9.",
     traceHeaders: ["i (start)", "a[i+1] updated", "a[i+1] even?", "Array snapshot", "next i"],
@@ -766,8 +876,13 @@ for (int r = 0; r < m.length; r++) {
     }
 }
 System.out.println(sum);`,
-    options: ["11", "14", "17", "20"],
-    correctIndex: 1,
+    options: [
+      "14",
+      "11",
+      "17",
+      "20"
+    ],
+    correctIndex: 0,
     explanation:
       "The inner loop visits upper-triangular cells (c >= r) right-to-left: r=0 visits (0,2)=6 (-2), (0,1)=4 (-1 -> -3), (0,0)=2 (-0 -> -3); r=1 visits (1,2)=5 (+5 -> 2), (1,1)=3 (+3 -> 5); r=2 visits (2,2)=9 (+9 -> 14).",
     traceHeaders: ["r", "c", "m[r][c]", "Branch", "sum (after)"],
@@ -799,12 +914,12 @@ for (int i = 0; i < grid.length; i++) {
     }
 }`,
     options: [
-      "int col = (i % 2 == 0) ? j : grid[i].length - 1 - j;",
-      "int col = (j % 2 == 0) ? i : grid[i].length - 1 - i;",
       "int col = (i % 2 != 0) ? j : grid[i].length - 1 - j;",
+      "int col = (j % 2 == 0) ? i : grid[i].length - 1 - i;",
+      "int col = (i % 2 == 0) ? j : grid[i].length - 1 - j;",
       "int col = grid[i].length - 1 - j;"
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
       "Even-indexed rows (i = 0, 2) must be traversed left-to-right (col = j), while odd-indexed rows (i = 1) must be traversed right-to-left (col = grid[i].length - 1 - j).",
     traceHeaders: ["Row i", "i % 2 == 0", "col sequence (j = 0,1,2)", "Printed"],
@@ -830,8 +945,13 @@ while (idx >= 0 && idx < jump.length && jump[idx] != -1) {
     steps++;
 }
 System.out.println(steps + " " + idx);`,
-    options: ["3 4", "4 5", "5 1", "ArrayIndexOutOfBoundsException"],
-    correctIndex: 1,
+    options: [
+      "3 4",
+      "ArrayIndexOutOfBoundsException",
+      "5 1",
+      "4 5"
+    ],
+    correctIndex: 3,
     explanation:
       "Step 0 (idx=0): next=2, jump[0]=-1, idx=2+0=2. Step 1 (idx=2): next=0, jump[2]=-1, idx=0+1=1. Step 2 (idx=1): next=3, jump[1]=-1, idx=3+0=3. Step 3 (idx=3): next=4, jump[3]=-1, idx=4+1=5. Now idx < 5 is false, so && short-circuits safely and prints 4 5.",
     traceHeaders: ["steps", "idx (start)", "next = jump[idx]", "steps % 2", "new idx"],
@@ -861,7 +981,12 @@ do {
     i++;
 } while (i < arr.length && acc >= 0);
 System.out.println(acc + " " + i);`,
-    options: ["10 6", "-2 4", "1 3", "-2 6"],
+    options: [
+      "10 6",
+      "-2 4",
+      "1 3",
+      "-2 6"
+    ],
     correctIndex: 1,
     explanation:
       "i=0 (6 even): acc=6, i=2, continue checks (2<6 && 6>=0) -> true. i=2 (5 odd): acc=1, i=3 -> true. i=3 (3 odd): acc=1-3=-2, i=4 -> while checks (4<6 && -2>=0) which is false! Loop stops early at acc=-2, i=4.",
@@ -891,8 +1016,13 @@ for (int i = 0; i < 3; i++) {
     }
 }
 System.out.println(mat[0][1] + " " + mat[1][0] + " " + mat[2][2]);`,
-    options: ["4 2 9", "6 2 0", "4 2 0", "6 4 9"],
-    correctIndex: 1,
+    options: [
+      "6 2 0",
+      "4 2 9",
+      "4 2 0",
+      "6 4 9"
+    ],
+    correctIndex: 0,
     explanation:
       "For off-diagonal pairs (i < j), the 2-line update leaves mat[i][j] = old mat[i][j] + old mat[j][i] (so mat[0][1] = 2 + 4 = 6) and sets mat[j][i] = old mat[i][j] (so mat[1][0] = 2). On the diagonal (i == j), mat[i][i] aliases itself, so mat[i][i] - mat[i][i] = 0 (mat[2][2] = 0).",
     traceHeaders: ["(i, j)", "mat[i][j] = sum", "mat[j][i] = diff", "Key cell result"],
@@ -930,7 +1060,12 @@ while (r >= 0 && r < m.length && c >= 0 && c < m[0].length) {
     }
 }
 System.out.println(sum + " " + r + " " + c);`,
-    options: ["18 3 -1", "21 3 0", "16 3 1", "18 2 -1"],
+    options: [
+      "18 3 -1",
+      "21 3 0",
+      "16 3 1",
+      "18 2 -1"
+    ],
     correctIndex: 0,
     explanation:
       "(0,0)=1 (else -> c=1, sum=1) -> (0,1)=2 (even -> r=1, sum=3) -> (1,1)=6 (div by 3 -> r=2, c=0, sum=9) -> (2,0)=9 (div by 3 -> r=3, c=-1, sum=18). Next check sees r < 3 is false and exits, printing 18 3 -1.",
@@ -964,8 +1099,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println("Sum = " + sum);
     }
 }`,
-    options: ["Sum = 24", "Sum = 37", "Sum = 47", "Sum = 19"],
-    correctIndex: 1,
+    options: [
+      "Sum = 24",
+      "Sum = 47",
+      "Sum = 37",
+      "Sum = 19"
+    ],
+    correctIndex: 2,
     explanation:
       "For i = 1: j = 10, 7, 4 all satisfy 1 < j / 2 (5, 3, 2), adding (1+10) + (1+7) + (1+4) = 24. For i = 3: j = 10 satisfies 3 < 5 -> adds 3+10 = 13 (sum = 37), while j = 7 (3 >= 3) and j = 4 (3 >= 2) execute continue. For i = 5 and i = 7, i >= j / 2 is always true.",
     traceHeaders: ["i", "j", "j / 2", "i >= j / 2", "sum (after)"],
@@ -1000,8 +1140,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println("Score = " + score);
     }
 }`,
-    options: ["Score = 9", "Score = 10", "Score = 12", "Score = 8"],
-    correctIndex: 1,
+    options: [
+      "Score = 9",
+      "Score = 8",
+      "Score = 12",
+      "Score = 10"
+    ],
+    correctIndex: 3,
     explanation:
       "Notice case 0 has no break, so when i = 3 (3 % 3 == 0), execution runs case 0 (+3) AND falls through into case 1 (+1), adding 4 total. Across i = 1..5: 1 + 2 + (3+1) + 1 + 2 = 10.",
     traceHeaders: ["i", "i % 3", "Cases executed", "score (after)"],
@@ -1038,8 +1183,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(nums[0] + " " + nums[1] + " " + nums[2] + " " + nums[3]);
     }
 }`,
-    options: ["13 18 10 28", "13 18 18 10", "13 18 15 20", "13 18 23 10"],
-    correctIndex: 1,
+    options: [
+      "13 18 10 28",
+      "13 18 23 10",
+      "13 18 15 20",
+      "13 18 18 10"
+    ],
+    correctIndex: 3,
     explanation:
       "for-each reads elements live from nums as idx advances: after idx=1 updates nums[1]=18, the look-ahead subtracts 5 from nums[2] (20 -> 15). Thus the next for-each iteration reads val = 15 (not 20!), updates nums[2] = 18, and subtracts 5 from nums[3] (25 -> 20), which then becomes 20 / 2 = 10.",
     traceHeaders: ["idx", "val (read)", "nums[idx] updated", "Look-ahead on nums[idx+1]", "nums snapshot"],
@@ -1080,11 +1230,11 @@ System.out.println(sum + " " + r + " " + c);`,
 }`,
     options: [
       "42 58 64 74 86",
-      "42 64 86 87 84",
+      "ArrayIndexOutOfBoundsException",
       "42 46 64 68 86",
-      "ArrayIndexOutOfBoundsException"
+      "42 64 86 87 84"
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       "Because case 0 lacks a break, every even m overwrites marks[count], increments count, and falls through into case 1 to overwrite the NEXT slot marks[count] = m + 3 (which becomes odd!). The very next for-each step reads that newly overwritten odd value instead of the original element, so count only advances on even steps and ends at 3.",
     traceHeaders: ["Step", "m (read)", "m % 2", "Writes & count", "marks snapshot"],
@@ -1129,8 +1279,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println("Total = " + total);
     }
 }`,
-    options: ["Total = 16", "Total = 18", "Total = 21", "Total = 24"],
-    correctIndex: 1,
+    options: [
+      "Total = 16",
+      "Total = 24",
+      "Total = 21",
+      "Total = 18"
+    ],
+    correctIndex: 3,
     explanation:
       "case 1 falls through into case 2 (-2 + 1 = -1), case 2 adds +1, and case 0 adds val then executes continue outer; (abandoning the rest of that row). Row 0: 2 (+1) -> 3 (+3, next row). Row 1: 4 (-2+1) -> 6 (+6, next row). Row 2: 7 (-2+1) -> 8 (+1) -> 9 (+9). Total = 18.",
     traceHeaders: ["Row", "val", "val % 3", "Action", "total (after)"],
@@ -1172,7 +1327,12 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(res);
     }
 }`,
-    options: ["x--;", "x /= 2;", "x -= 2;", "continue;"],
+    options: [
+      "x--;",
+      "x /= 2;",
+      "x -= 2;",
+      "continue;"
+    ],
     correctIndex: 0,
     explanation:
       "With x--; in case 1: x=3 -> (3->2->1) adds 1+2=3; x=4 -> (4->2->1) adds 2+2=4; x=5 -> (5->4->2->1) adds 1+2+2=5; x=6 -> (6->3->2->1) adds 2+1+2=5. Total = 3 + 4 + 5 + 5 = 17. (Using x /= 2; or x -= 2; would give 11, and continue; causes an infinite loop on x = 3.)",
@@ -1211,8 +1371,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(sum);
     }
 }`,
-    options: ["19", "24", "26", "30"],
-    correctIndex: 1,
+    options: [
+      "19",
+      "30",
+      "26",
+      "24"
+    ],
+    correctIndex: 3,
     explanation:
       "Inside a switch enclosed by a loop, break exits only the switch (so sum++ still runs), whereas continue jumps directly to the next iteration of while (skipping sum++). Values added: i=1 (1+1=2), i=2 (skipped), i=3 (3+1=4), i=4 (skipped), i=5 (10+1=11), i=6 (6+1=7). Total = 2 + 4 + 11 + 7 = 24.",
     traceHeaders: ["i (after i++)", "switch branch", "sum++ runs?", "sum (after)"],
@@ -1251,7 +1416,12 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(res + " " + x);
     }
 }`,
-    options: ["2 2", "7 4", "8 4", "7 3"],
+    options: [
+      "2 2",
+      "7 4",
+      "8 4",
+      "7 3"
+    ],
     correctIndex: 2,
     explanation:
       "break exits only the switch, never the enclosing do-while loop. x=1: case 1 adds 2 (res=2), x becomes 2. x=2: case 2 adds 4 AND falls through to case 3 adding 1 (res=7), x becomes 3. x=3: case 3 adds 1 (res=8), x becomes 4 and exits.",
@@ -1286,7 +1456,12 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(ans);
     }
 }`,
-    options: ["3", "5", "8", "11"],
+    options: [
+      "3",
+      "5",
+      "8",
+      "11"
+    ],
     correctIndex: 1,
     explanation:
       "freq becomes [0, 2, 3, 1] (1 appears 2x, 2 appears 3x, 3 appears 1x). The second loop adds k while freq[k] > 1: for k=1 it adds 1 once (2->1); for k=2 it adds 2 twice (3->2->1 -> +4); for k=3 the while condition (1 > 1) is false. Total = 1 + 4 = 5.",
@@ -1323,8 +1498,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(total);
     }
 }`,
-    options: ["26", "32", "39", "45"],
-    correctIndex: 1,
+    options: [
+      "26",
+      "45",
+      "39",
+      "32"
+    ],
+    correctIndex: 3,
     explanation:
       "Cells skipped when (r + c) is odd AND value > 4: (0,1)=2 (not >4, kept), (1,0)=4 (not >4, kept), (2,1)=6 (odd & >4 -> skipped!), (2,3)=7 (odd & >4 -> skipped!). Sum of all elements is 45; subtracting skipped 6 + 7 = 13 yields 32.",
     traceHeaders: ["r", "Row values", "Skipped ((r+c) odd && >4)", "Row contribution", "total"],
@@ -1357,11 +1537,11 @@ System.out.println(sum + " " + r + " " + c);`,
 }`,
     options: [
       "diagSum += mat[i][i];",
-      "diagSum += mat[i][mat.length - i];",
       "diagSum += mat[i][mat.length - 1 - i];",
+      "diagSum += mat[i][mat.length - i];",
       "diagSum += mat[mat.length - 1 - i][mat.length - 1 - i];"
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
       "The secondary diagonal pairs row i with column (n - 1 - i): (0,2)=30, (1,1)=50, (2,0)=70, summing to 150. Using mat.length - i would throw ArrayIndexOutOfBoundsException when i = 0.",
     traceHeaders: ["i", "Column = mat.length - 1 - i", "mat[i][col]", "diagSum (after)"],
@@ -1398,8 +1578,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(total);
     }
 }`,
-    options: ["15", "25", "39", "19"],
-    correctIndex: 0,
+    options: [
+      "25",
+      "15",
+      "39",
+      "19"
+    ],
+    correctIndex: 1,
     explanation:
       "i=1 (1%3=1): total = 1. i=2 (2%3=2): total = 1 + 4 = 5. i=3 (3%3=0): total = 5 + 10 = 15, then break loop; exits the for loop immediately before i=4 and i=5 ever run!",
     traceHeaders: ["i", "i % 3", "Branch", "total (after)"],
@@ -1426,7 +1611,12 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(arr[0] + " " + arr[2] + " " + arr[4]);
     }
 }`,
-    options: ["6 6 6", "6 6 11", "6 3 11", "11 6 11"],
+    options: [
+      "6 6 6",
+      "6 6 11",
+      "6 3 11",
+      "11 6 11"
+    ],
     correctIndex: 1,
     explanation:
       "Because the loop runs all the way to arr.length (not arr.length / 2), the first half overwrites arr[0], arr[1], arr[2] BEFORE the second half reads them! At i=0: arr[0]=1+5=6; i=1: arr[1]=2+4=6; i=2: arr[2]=3+3=6; i=3: arr[3]=4+arr[1](6)=10; i=4: arr[4]=5+arr[0](6)=11.",
@@ -1461,8 +1651,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(g[1][2] + " " + g[2][1] + " " + g[2][2]);
     }
 }`,
-    options: ["5 5 6", "5 4 5", "4 5 6", "5 5 5"],
-    correctIndex: 0,
+    options: [
+      "5 4 5",
+      "5 5 6",
+      "4 5 6",
+      "5 5 5"
+    ],
+    correctIndex: 1,
     explanation:
       "Each cell adds the minimum of its top neighbor and already-updated left neighbor: g[1][1] = 1 + min(2, 4) = 3; g[1][2] = 2 + min(3, 3) = 5; g[2][1] = 3 + min(3, 2) = 5; g[2][2] = 1 + min(5, 5) = 6.",
     traceHeaders: ["(r, c)", "g[r][c] old", "top g[r-1][c], left g[r][c-1]", "g[r][c] new"],
@@ -1505,8 +1700,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(score);
     }
 }`,
-    options: ["11", "13", "15", "17"],
-    correctIndex: 1,
+    options: [
+      "13",
+      "11",
+      "15",
+      "17"
+    ],
+    correctIndex: 0,
     explanation:
       "Even values halve (+1) while >5, whereas odd values >5 add +2 once and immediately break the while loop: 12->6->3 (+2); 7 (+2, break); 9 (+2, break); 5 (skipped); 14->7 (+1, +2 break = +3); 3 (skipped); 8->4 (+1); 6->3 (+1); 11 (+2, break). Total = 2+2+2+0+3+0+1+1+2 = 13.",
     traceHeaders: ["Row", "Element traces (> 5)", "Score added", "Cumulative score"],
@@ -1534,7 +1734,12 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(sum + " " + i);
     }
 }`,
-    options: ["12 3", "9 5", "20 5", "16 5"],
+    options: [
+      "12 3",
+      "9 5",
+      "20 5",
+      "16 5"
+    ],
     correctIndex: 1,
     explanation:
       "When a[i] is even, || short-circuits and a[i++] > 5 is NOT evaluated. When a[i] is odd, a[i++] > 5 runs and increments i BEFORE the loop body reads a[i]! i=0 (4 even): sum=4, i=1. i=1 (7 odd, 7>5 true -> i becomes 2!): body adds a[2]=3 (sum=7), i=3. i=3 (9 odd, 9>5 true -> i becomes 4!): body adds a[4]=2 (sum=9), i=5. Loop exits at i < 5 false.",
@@ -1570,12 +1775,12 @@ System.out.println(sum + " " + r + " " + c);`,
     }
 }`,
     options: [
-      "if (m[i][j] == m[j][i]) { symmetric = false; break outer; }",
       "if (m[i][j] != m[j][i]) { symmetric = false; break outer; }",
+      "if (m[i][j] == m[j][i]) { symmetric = false; break outer; }",
       "if (m[i][j] != m[j][i]) { symmetric = true; break; }",
       "if (m[i][j] != m[i][i]) { symmetric = false; break outer; }"
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
       "A square matrix is symmetric only if m[i][j] == m[j][i] for every upper-triangular pair (j > i). Upon finding any mismatch m[i][j] != m[j][i] (here m[1][2] = 9 != m[2][1] = 8), we set symmetric = false and break outer; immediately.",
     traceHeaders: ["(i, j)", "m[i][j] vs m[j][i]", "Mismatch?", "symmetric / Action"],
@@ -1604,8 +1809,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(a + " " + b);
     }
 }`,
-    options: ["11 11", "4 11", "11 25", "4 25"],
-    correctIndex: 1,
+    options: [
+      "11 11",
+      "4 25",
+      "11 25",
+      "4 11"
+    ],
+    correctIndex: 3,
     explanation:
       "Java passes primitive arguments by value: modifying parameter x inside modify(a) does not change variable a in main (a stays 4). The first call modify(a); ignores the returned 11, and the second call assigns b = modify(4) = 11.",
     traceHeaders: ["Statement", "a in main", "x in modify", "Returned", "b in main"],
@@ -1636,8 +1846,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(findFirst(nums, 7) + " " + findFirst(nums, 9));
     }
 }`,
-    options: ["34 -1", "24 -1", "68 -1", "34 0"],
-    correctIndex: 0,
+    options: [
+      "24 -1",
+      "34 -1",
+      "68 -1",
+      "34 0"
+    ],
+    correctIndex: 1,
     explanation:
       "findFirst(nums, 7) exits the method immediately via return when i = 2 (14 % 7 == 0), returning 2 * 10 + 14 = 34 without checking 21 or 28. findFirst(nums, 9) finishes the loop with no match and hits return -1;.",
     traceHeaders: ["Call", "Iterations checked", "Condition match", "Return value"],
@@ -1667,8 +1882,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(sum);
     }
 }`,
-    options: ["24", "30", "36", "42"],
-    correctIndex: 2,
+    options: [
+      "24",
+      "30",
+      "42",
+      "36"
+    ],
+    correctIndex: 3,
     explanation:
       "For i = 2, 4, 8, 10, (n % 2 == 0 && n % 3 != 0) is true. For i = 6, both clauses are false (6 % 3 == 0 and 6 <= 10). For i = 12, the right-hand clause (12 > 10) makes isValid(12) true! Sum = 2 + 4 + 8 + 10 + 12 = 36.",
     traceHeaders: ["i", "n % 2 == 0 && n % 3 != 0", "n > 10", "isValid(i)", "sum (after)"],
@@ -1702,8 +1922,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(a[2] + " " + b[1] + " " + b[2]);
     }
 }`,
-    options: ["11 7 11", "7 7 11", "7 5 7", "11 5 11"],
-    correctIndex: 1,
+    options: [
+      "11 7 11",
+      "7 5 7",
+      "7 7 11",
+      "11 5 11"
+    ],
+    correctIndex: 2,
     explanation:
       "transform allocates and populates a separate array out = [3+0, 5+2, 7+4] = [3, 7, 11] and returns its reference to b. The original array a remains unchanged ([3, 5, 7]), so a[2]=7, b[1]=7, b[2]=11.",
     traceHeaders: ["i", "src[i]", "out[i] = src[i] + i*2", "a vs b"],
@@ -1735,11 +1960,11 @@ System.out.println(sum + " " + r + " " + c);`,
 }`,
     options: [
       "static int halfPositiveSum(int[] arr) {",
-      "static double halfPositiveSum(int[] arr) {",
       "double halfPositiveSum(int[] arr) {",
+      "static double halfPositiveSum(int[] arr) {",
       "static void halfPositiveSum(int[] arr) {"
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       "Because halfPositiveSum is called directly from static main without an object, it must be static; and because sum / 2.0 evaluates to a double (9 / 2.0 = 4.5), its return type must be double (int would fail with a lossy conversion compile error).",
     traceHeaders: ["Header candidate", "Callable from main?", "Matches return sum / 2.0?", "Outcome"],
@@ -1771,8 +1996,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(a[0] + " " + a[1] + " " + b[0]);
     }
 }`,
-    options: ["1 12 3", "1 12 8", "8 4 100", "1 2 100"],
-    correctIndex: 1,
+    options: [
+      "1 12 3",
+      "8 4 100",
+      "1 12 8",
+      "1 2 100"
+    ],
+    correctIndex: 2,
     explanation:
       "Java passes object references by value. x[1] += 10 mutates a[1] to 12. Reassigning x = y only repoints local parameter x to b's array (a still points to {1, 12}). Then x[0] += 5 mutates b[0] to 8. Finally y = new int[]{100, 200} only repoints local y (b stays {8, 4}).",
     traceHeaders: ["Line in process", "x points to", "y points to", "a & b in main"],
@@ -1805,8 +2035,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(ans + " " + count);
     }
 }`,
-    options: ["10 6", "12 6", "11 6", "12 4"],
-    correctIndex: 1,
+    options: [
+      "10 6",
+      "11 6",
+      "12 6",
+      "12 4"
+    ],
+    correctIndex: 2,
     explanation:
       "Java evaluates method arguments strictly left-to-right: step(2) runs first (count = 1 + 2 = 3, returns 3 -> p = 3), then step(3) runs (count = 3 + 3 = 6, returns 6 -> q = 6). combine(3, 6) returns 3 * 2 + 6 = 12, and count is 6.",
     traceHeaders: ["Evaluation step", "count (before)", "count (after)", "Value"],
@@ -1837,8 +2072,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(compute(6));
     }
 }`,
-    options: ["8", "9", "10", "12"],
-    correctIndex: 2,
+    options: [
+      "8",
+      "10",
+      "9",
+      "12"
+    ],
+    correctIndex: 1,
     explanation:
       "Trace downward then unwind: compute(6) = 6 + compute(3); compute(3) = 1 + compute(2); compute(2) = 2 + compute(1); compute(1) = 1. Unwinding: compute(2) = 3, compute(3) = 4, compute(6) = 6 + 4 = 10.",
     traceHeaders: ["Call frame", "Branch taken", "Expression", "Returned value"],
@@ -1869,8 +2109,13 @@ System.out.println(sum + " " + r + " " + c);`,
         System.out.println(x + " " + y);
     }
 }`,
-    options: ["11 7.0", "11 7.5", "14 7.5", "Compilation error"],
-    correctIndex: 1,
+    options: [
+      "11 7.5",
+      "11 7.0",
+      "14 7.5",
+      "Compilation error"
+    ],
+    correctIndex: 0,
     explanation:
       "calc(3, 4) matches calc(int, int), returning int 3 + 4 * 2 = 11. calc(3.0, 2) matches calc(double, int) because 3.0 is a double literal, returning 3.0 * 2 + 1.5 = 7.5.",
     traceHeaders: ["Call", "Matched overload", "Computation", "Assigned value"],
@@ -1906,17 +2151,404 @@ System.out.println(sum + " " + r + " " + c);`,
 }`,
     options: [
       "return max + min;",
-      "return max - min;",
       "System.out.println(max - min);",
+      "return max - min;",
       "return row.length;"
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       "rowScore has return type int and is accumulated via total += rowScore(r);. Returning max - min yields (8 - 2) = 6 for row 0 and (9 - 4) = 5 for row 1, giving total = 11. Printing without returning causes a compile error.",
     traceHeaders: ["Row", "max", "min", "return max - min", "total (after)"],
     traceRows: [
       ["{3, 8, 2}", "8", "2", "8 - 2 = 6", "6"],
       ["{9, 4, 6}", "9", "4", "9 - 4 = 5", "11"]
+    ]
+  },
+  {
+    id: 61,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String immutability · for",
+    focus: "Discarded concat vs chained replace inside for loop",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        String s = "java";
+        for (int i = 0; i < 3; i++) {
+            s.concat("X");
+            if (i % 2 == 0) {
+                s = s.replace('a', (char) ('a' + i + 1));
+            }
+        }
+        System.out.println(s + " " + s.length());
+    }
+}`,
+    options: [
+      "jbvbXXX 7",
+      "jbvb 4",
+      "jdvd 4",
+      "jbvbX 5"
+    ],
+    correctIndex: 1,
+    explanation:
+      "String is immutable, so s.concat(\"X\"); without reassignment is discarded every iteration. At i = 0, s = s.replace('a', 'b') produces \"jbvb\". At i = 1, 1 % 2 == 0 is false. At i = 2, s.replace('a', 'd') finds no 'a' left in \"jbvb\", so s remains \"jbvb\" (length 4).",
+    traceHeaders: ["i", "s.concat(\"X\")", "i % 2 == 0", "s (after)"],
+    traceRows: [
+      ["0", "discarded", "true -> replace 'a' with 'b'", "\"jbvb\""],
+      ["1", "discarded", "false", "\"jbvb\""],
+      ["2", "discarded", "true -> replace 'a' with 'd' (none)", "\"jbvb\" (len 4)"]
+    ]
+  },
+  {
+    id: 62,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String pool · intern & ==",
+    focus: "Compile-time concatenation vs runtime + vs intern()",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        String a = "infosys";
+        String b = "info" + "sys";
+        String c = "info";
+        String d = c + "sys";
+        String e = d.intern();
+        System.out.println((a == b) + " " + (a == d) + " " + (a == e) + " " + a.equals(d));
+    }
+}`,
+    options: [
+      "true true true true",
+      "true false false true",
+      "true false true true",
+      "false false true true"
+    ],
+    correctIndex: 2,
+    explanation:
+      "\"info\" + \"sys\" is folded at compile time into the pooled literal \"infosys\", so a == b is true. c + \"sys\" uses a non-final variable at runtime and allocates a new heap String, so a == d is false. d.intern() returns the pooled reference (a == e is true), and a.equals(d) compares content (true).",
+    traceHeaders: ["Comparison", "Why", "Result"],
+    traceRows: [
+      ["a == b", "both point to compile-time pooled \"infosys\"", "true"],
+      ["a == d", "c + \"sys\" creates new heap String at runtime", "false"],
+      ["a == e", "d.intern() returns pooled \"infosys\" reference", "true"],
+      ["a.equals(d)", "content comparison matches \"infosys\"", "true"]
+    ]
+  },
+  {
+    id: 63,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String · while + indexOf",
+    focus: "Overlapping pattern scan with indexOf & lastIndexOf",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        String str = "ababaab";
+        String pat = "aba";
+        int idx = 0, count = 0;
+        while ((idx = str.indexOf(pat, idx)) != -1) {
+            count++;
+            idx += 2;
+        }
+        System.out.println(count + " " + str.lastIndexOf("ba"));
+    }
+}`,
+    options: [
+      "1 3",
+      "2 3",
+      "2 1",
+      "2 4"
+    ],
+    correctIndex: 1,
+    explanation:
+      "str = \"ababaab\" has \"aba\" at indices 0 and 2. Iteration 1 finds idx = 0 (count = 1, idx = 2); Iteration 2 finds idx = 2 (count = 2, idx = 4); Iteration 3 returns -1 and exits. lastIndexOf(\"ba\") finds the rightmost \"ba\" starting at index 3.",
+    traceHeaders: ["Iteration", "indexOf(\"aba\", idx)", "count", "idx (after += 2)"],
+    traceRows: [
+      ["1", "0", "1", "2"],
+      ["2", "2", "2", "4"],
+      ["3", "-1 (exit)", "2", "lastIndexOf(\"ba\") = 3"]
+    ]
+  },
+  {
+    id: 64,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "StringBuilder · mutating loop",
+    focus: "Shifting indices during deleteCharAt & insert in for loop",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        StringBuilder sb = new StringBuilder("abcde");
+        for (int i = 0; i < sb.length(); i++) {
+            char ch = sb.charAt(i);
+            if (ch == 'b' || ch == 'd') {
+                sb.deleteCharAt(i);
+            } else {
+                sb.insert(i, ch);
+                i++;
+            }
+        }
+        System.out.println(sb);
+    }
+}`,
+    options: [
+      "aaccee",
+      "aace",
+      "aaabccdee",
+      "aacc"
+    ],
+    correctIndex: 1,
+    explanation:
+      "i=0 ('a'): insert duplicates 'a' -> \"aabcde\", i++ (1) + header i++ (2). i=2 ('b'): deleteCharAt(2) yields \"aacde\" (now index 2 is 'c'!), then header i++ makes i=3, skipping 'c'! i=3 ('d'): deleteCharAt(3) yields \"aace\", header i++ makes i=4 and exits.",
+    traceHeaders: ["i (start)", "sb (before)", "charAt(i)", "Action & sb (after)", "next i"],
+    traceRows: [
+      ["0", "\"abcde\"", "'a'", "insert(0,'a') -> \"aabcde\", i++", "2"],
+      ["2", "\"aabcde\"", "'b'", "deleteCharAt(2) -> \"aacde\" (skips 'c')", "3"],
+      ["3", "\"aacde\"", "'d'", "deleteCharAt(3) -> \"aace\"", "4 (exit)"]
+    ]
+  },
+  {
+    id: 65,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String · nested while RLE",
+    focus: "Run-length encoding with asymmetric concatenation order",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        String s = "aaabbc";
+        String res = "";
+        int i = 0;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            int cnt = 0;
+            while (i < s.length() && s.charAt(i) == c) {
+                cnt++;
+                i++;
+            }
+            if (cnt > 1) {
+                res += c + "" + cnt;
+            } else {
+                res = cnt + res + c;
+            }
+        }
+        System.out.println(res);
+    }
+}`,
+    options: [
+      "a3b2c1",
+      "a3b21c",
+      "c1a3b2",
+      "1a3b2c"
+    ],
+    correctIndex: 3,
+    explanation:
+      "Runs with cnt > 1 append c + \"\" + cnt: 'a'x3 -> \"a3\", 'b'x2 -> \"a3b2\". For 'c' (cnt == 1), the else branch executes res = cnt + res + c, prepending 1 and appending 'c' to give \"1a3b2c\".",
+    traceHeaders: ["Run char", "cnt", "Branch", "res (after)"],
+    traceRows: [
+      ["'a'", "3", "cnt > 1 -> res += \"a3\"", "\"a3\""],
+      ["'b'", "2", "cnt > 1 -> res += \"b2\"", "\"a3b2\""],
+      ["'c'", "1", "else -> 1 + \"a3b2\" + 'c'", "\"1a3b2c\""]
+    ]
+  },
+  {
+    id: 66,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String · recursive substring",
+    focus: "Recursive substring slicing & character swapping",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static String twist(String s) {
+        if (s.length() <= 1) {
+            return s;
+        }
+        char first = s.charAt(0);
+        char last = s.charAt(s.length() - 1);
+        return last + twist(s.substring(1, s.length() - 1)) + first;
+    }
+    public static void main(String[] args) {
+        String word = "coding";
+        System.out.println(twist(word.substring(1, 5)));
+    }
+}`,
+    options: [
+      "gnidoc",
+      "nido",
+      "doni",
+      "idon"
+    ],
+    correctIndex: 1,
+    explanation:
+      "word.substring(1, 5) extracts indices 1..4 of \"coding\", which is \"odin\". twist(\"odin\") returns 'n' + twist(\"di\") + 'o'; twist(\"di\") returns 'i' + twist(\"\") + 'd' = \"id\"; combined result = \"nido\".",
+    traceHeaders: ["Call", "first, last", "Inner substring", "Returned"],
+    traceRows: [
+      ["word.substring(1, 5)", "—", "indices 1..4 of \"coding\"", "\"odin\""],
+      ["twist(\"odin\")", "'o', 'n'", "\"di\"", "'n' + \"id\" + 'o' = \"nido\""],
+      ["twist(\"di\")", "'d', 'i'", "\"\"", "'i' + \"\" + 'd' = \"id\""],
+      ["twist(\"\")", "—", "len <= 1 (base)", "\"\""]
+    ]
+  },
+  {
+    id: 67,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String · char ASCII & +",
+    focus: "char arithmetic casting vs String concatenation precedence",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        String s = "A1B2";
+        String out = "";
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= 'A' && ch <= 'Z') {
+                out += (char) (ch + i + 1);
+            } else {
+                out = out + ch + i;
+            }
+        }
+        System.out.println(out);
+    }
+}`,
+    options: [
+      "B2E5",
+      "A11B23",
+      "B50E54",
+      "B11E23"
+    ],
+    correctIndex: 3,
+    explanation:
+      "Uppercase letters shift via (char)(ch + i + 1): i=0 ('A'->'B'), i=2 ('B'->'E'). Digits take the else branch where left-to-right String concatenation (out + ch + i) appends character then integer: i=1 -> \"B\" + '1' + 1 = \"B11\"; i=3 -> \"B11E\" + '2' + 3 = \"B11E23\".",
+    traceHeaders: ["i", "ch", "Branch", "out (after)"],
+    traceRows: [
+      ["0", "'A'", "(char)('A' + 0 + 1) = 'B'", "\"B\""],
+      ["1", "'1'", "\"B\" + '1' + 1", "\"B11\""],
+      ["2", "'B'", "(char)('B' + 2 + 1) = 'E'", "\"B11E\""],
+      ["3", "'2'", "\"B11E\" + '2' + 3", "\"B11E23\""]
+    ]
+  },
+  {
+    id: 68,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String[] · split + switch",
+    focus: "String split, substring, and switch fall-through",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    public static void main(String[] args) {
+        String input = "red,blue,green,red";
+        String[] parts = input.split(",");
+        int score = 0;
+        for (int i = 0; i < parts.length; i++) {
+            switch (parts[i].substring(0, 2)) {
+                case "re":
+                    score += i + 2;
+                case "bl":
+                    score += 1;
+                    break;
+                default:
+                    score -= 2;
+            }
+        }
+        System.out.println(score);
+    }
+}`,
+    options: [
+      "8",
+      "6",
+      "10",
+      "4"
+    ],
+    correctIndex: 0,
+    explanation:
+      "case \"re\" has no break and falls through into case \"bl\" (+1). i=0 (\"re\"): +(0+2)+1 = 3. i=1 (\"bl\"): +1 = 4. i=2 (\"gr\" -> default): -2 = 2. i=3 (\"re\"): +(3+2)+1 = 8.",
+    traceHeaders: ["i", "parts[i]", "substring(0, 2)", "switch effect", "score"],
+    traceRows: [
+      ["0", "\"red\"", "\"re\"", "case \"re\" (+2) -> case \"bl\" (+1)", "3"],
+      ["1", "\"blue\"", "\"bl\"", "case \"bl\" (+1)", "4"],
+      ["2", "\"green\"", "\"gr\"", "default (-2)", "2"],
+      ["3", "\"red\"", "\"re\"", "case \"re\" (+5) -> case \"bl\" (+1)", "8"]
+    ]
+  },
+  {
+    id: 69,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String vs StringBuilder",
+    focus: "Immutable String vs mutable StringBuilder reference in method",
+    prompt: "What will be the output of the code given below?",
+    code: `public class Tester {
+    static void alter(String s, StringBuilder sb) {
+        s = s + "!";
+        sb.append("!");
+        sb = new StringBuilder("reset");
+        sb.append("?");
+    }
+    public static void main(String[] args) {
+        String str = "hi";
+        StringBuilder buf = new StringBuilder("hi");
+        alter(str, buf);
+        System.out.println(str + " " + buf);
+    }
+}`,
+    options: [
+      "hi! reset?",
+      "hi reset?",
+      "hi! hi!",
+      "hi hi!"
+    ],
+    correctIndex: 3,
+    explanation:
+      "s = s + \"!\" creates a new String assigned only to local parameter s, leaving str as \"hi\". sb.append(\"!\") mutates the shared StringBuilder object to \"hi!\", and subsequent sb = new StringBuilder(\"reset\") only reassigns local parameter sb, so buf remains \"hi!\".",
+    traceHeaders: ["Statement in alter", "str in main", "buf in main"],
+    traceRows: [
+      ["s = s + \"!\";", "\"hi\" (unchanged)", "\"hi\""],
+      ["sb.append(\"!\");", "\"hi\"", "\"hi!\" (mutated)"],
+      ["sb = new StringBuilder(\"reset\"); sb.append(\"?\");", "\"hi\"", "\"hi!\" (local sb repointed)"]
+    ]
+  },
+  {
+    id: 70,
+    level: "Advanced",
+    topic: "strings",
+    topicLabel: "String · missing line",
+    focus: "Find the missing line — two-pointer alphanumeric palindrome",
+    prompt: "Which missing line should replace // ____ MISSING LINE ____ so isAlphaPal ignores non-letters and prints true false?",
+    code: `public class Tester {
+    static boolean isAlphaPal(String s) {
+        int l = 0, r = s.length() - 1;
+        while (l < r) {
+            char c1 = Character.toLowerCase(s.charAt(l));
+            char c2 = Character.toLowerCase(s.charAt(r));
+            if (!Character.isLetter(c1)) {
+                l++;
+            } else if (!Character.isLetter(c2)) {
+                r--;
+            } else {
+                // ____ MISSING LINE ____
+                l++;
+                r--;
+            }
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        System.out.println(isAlphaPal("A1b!b2a") + " " + isAlphaPal("A1b!c2a"));
+    }
+}`,
+    options: [
+      "if (c1 == c2) return false;",
+      "if (c1 != c2) break;",
+      "if (c1 != c2) return false;",
+      "if (c1 == c2) return true;"
+    ],
+    correctIndex: 2,
+    explanation:
+      "Once both c1 and c2 are letters, any mismatch (c1 != c2) means the string is not a palindrome, so we must immediately return false. Using break would fall through to return true; at the end, and returning true on the first match would skip checking inner letters.",
+    traceHeaders: ["Input", "Letters compared", "Result with c1 != c2 -> return false"],
+    traceRows: [
+      ["\"A1b!b2a\"", "('a','a'), ('b','b')", "true"],
+      ["\"A1b!c2a\"", "('a','a'), ('b','c') mismatch!", "false"]
     ]
   }
 ];

@@ -59,8 +59,8 @@
     }
     const tokens = [];
     let out = escapeHtml(line);
-    out = out.replace(/"([^"]*)"/g, (_, s) => {
-      tokens.push(`<span class="tok-str">"${s}"</span>`);
+    out = out.replace(/("[^"]*"|'[^']*')/g, (m) => {
+      tokens.push(`<span class="tok-str">${m}</span>`);
       return `__TOK_${tokens.length - 1}__`;
     });
     out = out.replace(
@@ -68,7 +68,7 @@
       '<span class="tok-kw">$1</span>'
     );
     out = out.replace(
-      /\b(int|double|boolean|String|Tester|Math|length|System|out|println|print)\b/g,
+      /\b(int|double|char|boolean|String|StringBuilder|Character|Tester|Math|length|System|out|println|print)\b/g,
       '<span class="tok-type">$1</span>'
     );
     out = out.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
