@@ -2203,34 +2203,34 @@ System.out.println(sum + " " + r + " " + c);`,
     id: 62,
     level: "Advanced",
     topic: "strings",
-    topicLabel: "String pool · intern & ==",
-    focus: "Compile-time concatenation vs runtime + vs intern()",
+    topicLabel: "String pool · final & ==",
+    focus: "Compile-time final concatenation vs new String() vs equals()",
     prompt: "What will be the output of the code given below?",
     code: `public class Tester {
     public static void main(String[] args) {
         String a = "infosys";
         String b = "info" + "sys";
-        String c = "info";
+        final String c = "info";
         String d = c + "sys";
-        String e = d.intern();
-        System.out.println((a == b) + " " + (a == d) + " " + (a == e) + " " + a.equals(d));
+        String e = new String("infosys");
+        System.out.println((a == b) + " " + (a == d) + " " + (a == e) + " " + a.equals(e));
     }
 }`,
     options: [
       "true true true true",
       "true false false true",
-      "true false true true",
-      "false false true true"
+      "true true false true",
+      "false true false true"
     ],
     correctIndex: 2,
     explanation:
-      "\"info\" + \"sys\" is folded at compile time into the pooled literal \"infosys\", so a == b is true. c + \"sys\" uses a non-final variable at runtime and allocates a new heap String, so a == d is false. d.intern() returns the pooled reference (a == e is true), and a.equals(d) compares content (true).",
+      "\"info\" + \"sys\" and c + \"sys\" (because c is final, a compile-time constant) are both folded at compile time into the pooled literal \"infosys\", so a == b and a == d are both true. new String(\"infosys\") explicitly creates a separate heap object (a == e is false), while a.equals(e) checks content (true).",
     traceHeaders: ["Comparison", "Why", "Result"],
     traceRows: [
-      ["a == b", "both point to compile-time pooled \"infosys\"", "true"],
-      ["a == d", "c + \"sys\" creates new heap String at runtime", "false"],
-      ["a == e", "d.intern() returns pooled \"infosys\" reference", "true"],
-      ["a.equals(d)", "content comparison matches \"infosys\"", "true"]
+      ["a == b", "compile-time constant \"info\" + \"sys\" -> pooled", "true"],
+      ["a == d", "final String c + \"sys\" is also folded into pool", "true"],
+      ["a == e", "new String(...) allocates separate heap object", "false"],
+      ["a.equals(e)", "content comparison matches \"infosys\"", "true"]
     ]
   },
   {
