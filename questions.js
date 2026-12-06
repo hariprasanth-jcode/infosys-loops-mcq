@@ -1943,7 +1943,7 @@ System.out.println(sum + " " + r + " " + c);`,
     level: "Intermediate",
     topic: "methods",
     topicLabel: "static method · missing line",
-    focus: "Find the missing line — static modifier & double return type",
+    focus: "Find the missing line — matching return type",
     prompt: "Which missing method header should replace // ____ MISSING LINE ____ so the code compiles cleanly and prints 4.5?",
     code: `public class Tester {
     // ____ MISSING LINE ____
@@ -1960,19 +1960,19 @@ System.out.println(sum + " " + r + " " + c);`,
 }`,
     options: [
       "static int halfPositiveSum(int[] arr) {",
-      "double halfPositiveSum(int[] arr) {",
+      "static boolean halfPositiveSum(int[] arr) {",
       "static double halfPositiveSum(int[] arr) {",
       "static void halfPositiveSum(int[] arr) {"
     ],
     correctIndex: 2,
     explanation:
-      "Because halfPositiveSum is called directly from static main without an object, it must be static; and because sum / 2.0 evaluates to a double (9 / 2.0 = 4.5), its return type must be double (int would fail with a lossy conversion compile error).",
-    traceHeaders: ["Header candidate", "Callable from main?", "Matches return sum / 2.0?", "Outcome"],
+      "Because sum / 2.0 evaluates to a double (9 / 2.0 = 4.5), the method return type must be double. Using int causes a lossy conversion compile error, boolean mismatches the double expression, and void cannot return a value.",
+    traceHeaders: ["Header candidate", "Matches return sum / 2.0?", "Outcome"],
     traceRows: [
-      ["static int ...", "yes", "no (double -> int lossy)", "Compile error"],
-      ["static double ...", "yes", "yes (double)", "Prints 4.5"],
-      ["double ... (non-static)", "no (needs Tester instance)", "yes", "Compile error"],
-      ["static void ...", "yes", "no (void cannot return value)", "Compile error"]
+      ["static int ...", "no (double -> int lossy)", "Compile error"],
+      ["static double ...", "yes (double)", "Prints 4.5"],
+      ["static boolean ...", "no (double -> boolean incompatible)", "Compile error"],
+      ["static void ...", "no (void cannot return value)", "Compile error"]
     ]
   },
   {
@@ -2018,37 +2018,37 @@ System.out.println(sum + " " + r + " " + c);`,
     id: 57,
     level: "Advanced",
     topic: "methods",
-    topicLabel: "static state · chained calls",
-    focus: "Left-to-right argument evaluation with shared static variable",
+    topicLabel: "static method · chained calls",
+    focus: "Chained local-variable method calls & pass-by-value",
     prompt: "What will be the output of the code given below?",
     code: `public class Tester {
-    static int count = 1;
-    static int step(int n) {
-        count += n;
-        return count;
+    static int step(int x, int n) {
+        x += n;
+        return x * 2;
     }
     static int combine(int p, int q) {
-        return p * 2 + q;
+        return p + q * 3;
     }
     public static void main(String[] args) {
-        int ans = combine(step(2), step(3));
-        System.out.println(ans + " " + count);
+        int base = 2;
+        int ans = combine(step(base, 3), step(base, 1));
+        System.out.println(ans + " " + base);
     }
 }`,
     options: [
-      "10 6",
-      "11 6",
-      "12 6",
-      "12 4"
+      "48 2",
+      "28 5",
+      "28 2",
+      "22 2"
     ],
     correctIndex: 2,
     explanation:
-      "Java evaluates method arguments strictly left-to-right: step(2) runs first (count = 1 + 2 = 3, returns 3 -> p = 3), then step(3) runs (count = 3 + 3 = 6, returns 6 -> q = 6). combine(3, 6) returns 3 * 2 + 6 = 12, and count is 6.",
-    traceHeaders: ["Evaluation step", "count (before)", "count (after)", "Value"],
+      "Each call to step receives a copy of local variable base = 2 (so base in main never changes). step(2, 3) returns (2 + 3) * 2 = 10 -> p, and step(2, 1) returns (2 + 1) * 2 = 6 -> q. combine(10, 6) computes 10 + 6 * 3 = 28.",
+    traceHeaders: ["Evaluation step", "Local parameters", "Returned", "base in main"],
     traceRows: [
-      ["1st arg: step(2)", "1", "3", "p = 3"],
-      ["2nd arg: step(3)", "3", "6", "q = 6"],
-      ["combine(3, 6)", "6", "6", "3 * 2 + 6 = 12"]
+      ["1st arg: step(base, 3)", "x=2 -> 5, n=3", "5 * 2 = 10 (p)", "2"],
+      ["2nd arg: step(base, 1)", "x=2 -> 3, n=1", "3 * 2 = 6 (q)", "2"],
+      ["combine(10, 6)", "p=10, q=6", "10 + 6 * 3 = 28", "2"]
     ]
   },
   {
@@ -2203,34 +2203,34 @@ System.out.println(sum + " " + r + " " + c);`,
     id: 62,
     level: "Advanced",
     topic: "strings",
-    topicLabel: "String pool · final & ==",
-    focus: "Compile-time final concatenation vs new String() vs equals()",
+    topicLabel: "String pool · == vs equals",
+    focus: "Compile-time concatenation vs runtime + vs new String()",
     prompt: "What will be the output of the code given below?",
     code: `public class Tester {
     public static void main(String[] args) {
         String a = "infosys";
         String b = "info" + "sys";
-        final String c = "info";
+        String c = "info";
         String d = c + "sys";
         String e = new String("infosys");
-        System.out.println((a == b) + " " + (a == d) + " " + (a == e) + " " + a.equals(e));
+        System.out.println((a == b) + " " + (a == d) + " " + (d == e) + " " + d.equals(e));
     }
 }`,
     options: [
+      "true true false true",
       "true true true true",
       "true false false true",
-      "true true false true",
-      "false true false true"
+      "false false false true"
     ],
     correctIndex: 2,
     explanation:
-      "\"info\" + \"sys\" and c + \"sys\" (because c is final, a compile-time constant) are both folded at compile time into the pooled literal \"infosys\", so a == b and a == d are both true. new String(\"infosys\") explicitly creates a separate heap object (a == e is false), while a.equals(e) checks content (true).",
+      "\"info\" + \"sys\" is folded at compile time into the pooled literal \"infosys\", so a == b is true. Because c is a regular local variable, c + \"sys\" creates a new String object at runtime (a == d is false), and new String(\"infosys\") creates another separate object (d == e is false), while d.equals(e) compares character content (true).",
     traceHeaders: ["Comparison", "Why", "Result"],
     traceRows: [
-      ["a == b", "compile-time constant \"info\" + \"sys\" -> pooled", "true"],
-      ["a == d", "final String c + \"sys\" is also folded into pool", "true"],
-      ["a == e", "new String(...) allocates separate heap object", "false"],
-      ["a.equals(e)", "content comparison matches \"infosys\"", "true"]
+      ["a == b", "both point to compile-time pooled \"infosys\"", "true"],
+      ["a == d", "c + \"sys\" creates new heap String at runtime", "false"],
+      ["d == e", "d and new String(...) are distinct heap objects", "false"],
+      ["d.equals(e)", "content comparison matches \"infosys\"", "true"]
     ]
   },
   {
