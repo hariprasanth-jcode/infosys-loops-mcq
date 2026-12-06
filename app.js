@@ -41,7 +41,11 @@
     currentIdx: 0,
     selections: {}, // { [questionId]: originalOptionIndex }
     revealed: {},   // { [questionId]: boolean }
-    traceStep: {},  // { [questionId]: number of visible trace rows }
+    traceStep: {},  // { [questionId]: number of visible trace rows (table) }
+    jvmStep: {},    // { [questionId]: 1-based step index in JVM_TRACES }
+    traceView: "jvm", // "jvm" | "table"
+    playSpeed: 750,
+    playTimerId: null,
     flagged: loadFlags(),
     quizSubmitted: false,
     timerSeconds: 0,
@@ -94,9 +98,19 @@
     expVerdict: document.getElementById("exp-verdict"),
     expText: document.getElementById("exp-text"),
     traceTable: document.getElementById("trace-table"),
+    btnViewJvm: document.getElementById("btn-view-jvm"),
+    btnViewTable: document.getElementById("btn-view-table"),
+    jvmStage: document.getElementById("jvm-stage"),
+    tableStage: document.getElementById("table-stage"),
+    jvmStack: document.getElementById("jvm-stack"),
+    jvmHeap: document.getElementById("jvm-heap"),
+    jvmConsoleOut: document.getElementById("jvm-console-out"),
+    btnPlayJvm: document.getElementById("btn-play-jvm"),
+    btnStepRestart: document.getElementById("btn-step-restart"),
     btnStepPrev: document.getElementById("btn-step-prev"),
     btnStepNext: document.getElementById("btn-step-next"),
     btnStepAll: document.getElementById("btn-step-all"),
+    selectSpeed: document.getElementById("select-speed"),
     stepIndicator: document.getElementById("step-indicator")
   };
 
@@ -131,12 +145,14 @@
     return out;
   }
 
-  function renderCode(code) {
+  function renderCode(code, activeLine) {
     const lines = code.split("\n");
     el.qCode.innerHTML = lines
       .map((line, idx) => {
-        const num = String(idx + 1).padStart(2, " ");
-        return `<span class="code-line"><span class="line-num">${num}</span>${highlightJavaLine(line)}</span>`;
+        const lineNo = idx + 1;
+        const num = String(lineNo).padStart(2, " ");
+        const activeCls = activeLine === lineNo ? " exec-active" : "";
+        return `<span class="code-line${activeCls}"><span class="line-num">${num}</span>${highlightJavaLine(line)}</span>`;
       })
       .join("");
   }
@@ -152,6 +168,7 @@
   }
 
   function applyFilters(shouldShuffle = false) {
+    stopAutoPlay();
     let list = QUESTIONS.filter((q) => {
       const levelOk = state.levelFilter === "all" || q.level === state.levelFilter;
       const topicOk = state.topicFilter === "all" || q.topic === state.topicFilter;
@@ -306,7 +323,204 @@
       .join("");
   }
 
-  function renderTrace(q) {
+  function stopAutoPlay() {
+    if (state.playTimerId) {
+      clearInterval(state.playTimerId);
+      state.playTimerId = null;
+    }
+    if (el.btnPlayJvm) {
+      el.btnPlayJvm.textContent = "Play";
+      el.btnPlayJvm.classList.remove("playing");
+    }
+  }
+
+  function startAutoPlay(q) {
+    stopAutoPlay();
+    const trace = typeof JVM_TRACES !== "undefined" ? JVM_TRACES[q.id] : null;
+    if (!trace || !trace.steps.length) return;
+
+    if ((state.jvmStep[q.id] || 1) >= trace.steps.length) {
+      state.jvmStep[q.id] = 1;
+      renderTrace(q);
+    }
+
+    el.btnPlayJvm.textContent = "Pause";
+    el.btnPlayJvm.classList.add("playing");
+
+    state.playTimerId = setInterval(() => {
+      const curQ = state.filtered[state.currentIdx];
+      if (!curQ || curQ.id !== q.id) {
+        stopAutoPlay();
+        return;
+      }
+      const maxSteps = trace.steps.length;
+      const curStep = state.jvmStep[q.id] || 1;
+      if (curStep >= maxSteps) {
+        stopAutoPlay();
+        return;
+      }
+      state.jvmStep[q.id] = curStep + 1;
+      renderTrace(q);
+    }, state.playSpeed);
+  }
+
+  function renderJvmStage(q) {
+    const trace = typeof JVM_TRACES !== "undefined" ? JVM_TRACES[q.id] : null;
+    if (!trace || !trace.steps.length) {
+      el.jvmStack.innerHTML = '<div class="heap-empty">No JVM trace available.</div>';
+      el.jvmHeap.innerHTML = "";
+      el.jvmConsoleOut.textContent = "—";
+      renderCode(q.code, null);
+      return;
+    }
+
+    const totalSteps = trace.steps.length;
+    if (state.jvmStep[q.id] === undefined) {
+      state.jvmStep[q.id] = state.mode === "quiz" ? totalSteps : 1;
+    }
+    const stepNum = Math.min(Math.max(1, state.jvmStep[q.id]), totalSteps);
+    state.jvmStep[q.id] = stepNum;
+
+    const step = trace.steps[stepNum - 1];
+    const prevStep = stepNum > 1 ? trace.steps[stepNum - 2] : null;
+
+    el.stepIndicator.textContent = `${stepNum} / ${totalSteps}`;
+    el.btnStepPrev.disabled = stepNum <= 1;
+    el.btnStepRestart.disabled = stepNum <= 1;
+    el.btnStepNext.disabled = stepNum >= totalSteps;
+    el.btnStepAll.disabled = stepNum >= totalSteps;
+
+    renderCode(q.code, step.finished ? null : step.line);
+
+    // Map heap address -> list of variable names referencing it
+    const addrRefs = {};
+    step.frames.forEach((fr) => {
+      fr.vars.forEach((v) => {
+        if (v.addr) {
+          if (!addrRefs[v.addr]) addrRefs[v.addr] = [];
+          addrRefs[v.addr].push(`${fr.method}.${v.name}`);
+        }
+      });
+    });
+
+    // Stack Area
+    if (step.frames.length === 0) {
+      el.jvmStack.innerHTML =
+        '<div class="heap-empty">main() returned — all stack frames popped.</div>';
+    } else {
+      el.jvmStack.innerHTML = step.frames
+        .map((fr, fIdx) => {
+          const prevFrame =
+            prevStep && prevStep.frames[fIdx] && prevStep.frames[fIdx].method === fr.method
+              ? prevStep.frames[fIdx]
+              : null;
+          const prevVars = {};
+          if (prevFrame) {
+            prevFrame.vars.forEach((pv) => {
+              prevVars[pv.name] = pv.addr ? `${pv.addr}:${pv.text}` : pv.text;
+            });
+          }
+
+          const varsHtml = fr.vars.length
+            ? fr.vars
+                .map((v) => {
+                  const curSig = v.addr ? `${v.addr}:${v.text}` : v.text;
+                  const changed = !prevFrame || prevVars[v.name] !== curSig;
+                  const valMarkup = v.addr
+                    ? `<span class="addr-badge">@${escapeHtml(v.addr)}</span>`
+                    : `<span class="var-val">${escapeHtml(v.text)}</span>`;
+                  return `
+                    <div class="var-row ${changed ? "var-changed" : ""}">
+                      <span><span class="var-type">${escapeHtml(v.type)}</span><span class="var-name">${escapeHtml(v.name)}</span></span>
+                      <span>${valMarkup}</span>
+                    </div>`;
+                })
+                .join("")
+            : '<div class="heap-empty">No local variables in scope yet</div>';
+
+          const isTop = fIdx === step.frames.length - 1;
+          return `
+            <div class="stack-frame ${isTop ? "top-frame" : ""}">
+              <div class="frame-head">
+                <span>${escapeHtml(fr.method)}()</span>
+                <span class="frame-line">line ${fr.line}</span>
+              </div>
+              <div class="var-list">${varsHtml}</div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    // Heap Memory
+    const prevHeapMap = {};
+    if (prevStep) {
+      prevStep.heap.forEach((ph) => {
+        prevHeapMap[ph.addr] = ph;
+      });
+    }
+
+    if (step.heap.length === 0) {
+      el.jvmHeap.innerHTML =
+        '<div class="heap-empty">No heap objects allocated (primitives live on Stack).</div>';
+    } else {
+      el.jvmHeap.innerHTML = step.heap
+        .map((h) => {
+          const prevH = prevHeapMap[h.addr];
+          const refs = addrRefs[h.addr] ? addrRefs[h.addr].join(", ") : "unreferenced";
+          let bodyHtml = "";
+
+          if (h.kind === "array") {
+            const cells = (h.items || [])
+              .map((val, idx) => {
+                const mutated = prevH && prevH.items && prevH.items[idx] !== val;
+                return `
+                  <div class="heap-cell ${mutated ? "cell-mutated" : ""}">
+                    <span class="cell-idx">[${idx}]</span>
+                    <span class="cell-val">${escapeHtml(val)}</span>
+                  </div>`;
+              })
+              .join("");
+            bodyHtml = `<div class="heap-arr">${cells}</div>`;
+          } else if (h.kind === "2d-array") {
+            const rowsHtml = (h.rows || [])
+              .map((row, rIdx) => {
+                const tds = row
+                  .map((cell, cIdx) => {
+                    const mutated =
+                      prevH &&
+                      prevH.rows &&
+                      prevH.rows[rIdx] &&
+                      prevH.rows[rIdx][cIdx] !== cell;
+                    return `<td class="${mutated ? "cell-mutated" : ""}">${escapeHtml(cell)}</td>`;
+                  })
+                  .join("");
+                return `<tr>${tds}</tr>`;
+              })
+              .join("");
+            bodyHtml = `<table class="heap-matrix"><tbody>${rowsHtml}</tbody></table>`;
+          } else if (h.kind === "string") {
+            bodyHtml = `<div class="heap-str-val">"${escapeHtml(h.value || "")}"</div>`;
+          }
+
+          return `
+            <div class="heap-obj">
+              <div class="heap-obj-head">
+                <span><span class="addr-badge">@${escapeHtml(h.addr)}</span> <span class="heap-type">${escapeHtml(h.kind === "string" ? "String" : h.type || h.kind)}</span></span>
+                <span class="heap-refs">← ${escapeHtml(refs)}</span>
+              </div>
+              ${bodyHtml}
+            </div>`;
+        })
+        .join("");
+    }
+
+    const outText = step.out ? step.out.replace(/\n$/, "") : "";
+    const infNote = trace.truncated && stepNum === totalSteps ? "  [∞ infinite loop]" : "";
+    el.jvmConsoleOut.textContent = (outText || "—") + infNote;
+  }
+
+  function renderTableStage(q) {
+    renderCode(q.code, null);
     const totalRows = q.traceRows.length;
     if (state.traceStep[q.id] === undefined) {
       state.traceStep[q.id] = state.mode === "quiz" ? totalRows : 1;
@@ -316,6 +530,7 @@
 
     el.stepIndicator.textContent = `Step ${visibleCount} / ${totalRows}`;
     el.btnStepPrev.disabled = visibleCount <= 1;
+    el.btnStepRestart.disabled = visibleCount <= 1;
     el.btnStepNext.disabled = visibleCount >= totalRows;
     el.btnStepAll.disabled = visibleCount >= totalRows;
 
@@ -331,6 +546,26 @@
           .join("")}</tr>`;
       })
       .join("");
+  }
+
+  function renderTrace(q) {
+    const isJvm = state.traceView === "jvm";
+    el.jvmStage.classList.toggle("hidden", !isJvm);
+    el.tableStage.classList.toggle("hidden", isJvm);
+    el.btnPlayJvm.classList.toggle("hidden", !isJvm);
+    el.selectSpeed.classList.toggle("hidden", !isJvm);
+
+    el.btnViewJvm.classList.toggle("active", isJvm);
+    el.btnViewTable.classList.toggle("active", !isJvm);
+    el.btnViewJvm.setAttribute("aria-selected", String(isJvm));
+    el.btnViewTable.setAttribute("aria-selected", String(!isJvm));
+
+    if (isJvm) {
+      renderJvmStage(q);
+    } else {
+      stopAutoPlay();
+      renderTableStage(q);
+    }
   }
 
   function render() {
@@ -395,7 +630,7 @@
     el.btnFlag.setAttribute("aria-pressed", String(isFlagged));
     el.btnFlag.querySelector("span").textContent = isFlagged ? "Flagged" : "Flag";
 
-    renderCode(q.code);
+    renderCode(q.code, null);
 
     // Options (respecting optional shuffle)
     el.optionsList.innerHTML = "";
@@ -469,6 +704,7 @@
       el.expText.textContent = q.explanation;
       renderTrace(q);
     } else {
+      stopAutoPlay();
       el.expPanel.classList.add("hidden");
     }
   }
@@ -488,6 +724,7 @@
   }
 
   function setMode(newMode) {
+    stopAutoPlay();
     state.mode = newMode;
     state.activeTab = "question";
     updateNavTabs();
@@ -495,6 +732,7 @@
   }
 
   function openQuestionsTab() {
+    stopAutoPlay();
     state.activeTab = "questions";
     updateNavTabs();
     render();
@@ -516,9 +754,11 @@
   }
 
   function resetAll() {
+    stopAutoPlay();
     state.selections = {};
     state.revealed = {};
     state.traceStep = {};
+    state.jvmStep = {};
     state.optionMaps = {};
     state.quizSubmitted = false;
     state.timerSeconds = 0;
@@ -588,6 +828,7 @@
 
   el.btnPrev.addEventListener("click", () => {
     if (state.currentIdx > 0) {
+      stopAutoPlay();
       state.currentIdx -= 1;
       render();
     }
@@ -595,6 +836,7 @@
 
   el.btnNext.addEventListener("click", () => {
     if (state.currentIdx < state.filtered.length - 1) {
+      stopAutoPlay();
       state.currentIdx += 1;
       render();
     }
@@ -603,31 +845,93 @@
   el.btnReveal.addEventListener("click", () => {
     const q = state.filtered[state.currentIdx];
     if (!q) return;
+    stopAutoPlay();
     state.revealed[q.id] = !state.revealed[q.id];
-    if (state.revealed[q.id] && state.traceStep[q.id] === undefined) {
-      state.traceStep[q.id] = 1;
+    if (state.revealed[q.id]) {
+      if (state.traceStep[q.id] === undefined) state.traceStep[q.id] = 1;
+      if (state.jvmStep[q.id] === undefined) state.jvmStep[q.id] = 1;
     }
     render();
+  });
+
+  el.btnViewJvm.addEventListener("click", () => {
+    state.traceView = "jvm";
+    const q = state.filtered[state.currentIdx];
+    if (q) renderTrace(q);
+  });
+
+  el.btnViewTable.addEventListener("click", () => {
+    state.traceView = "table";
+    const q = state.filtered[state.currentIdx];
+    if (q) renderTrace(q);
+  });
+
+  el.btnPlayJvm.addEventListener("click", () => {
+    const q = state.filtered[state.currentIdx];
+    if (!q) return;
+    if (state.playTimerId) {
+      stopAutoPlay();
+    } else {
+      startAutoPlay(q);
+    }
+  });
+
+  el.selectSpeed.addEventListener("change", (e) => {
+    state.playSpeed = Number(e.target.value) || 750;
+    if (state.playTimerId) {
+      const q = state.filtered[state.currentIdx];
+      if (q) startAutoPlay(q);
+    }
+  });
+
+  el.btnStepRestart.addEventListener("click", () => {
+    const q = state.filtered[state.currentIdx];
+    if (!q) return;
+    stopAutoPlay();
+    if (state.traceView === "jvm") {
+      state.jvmStep[q.id] = 1;
+    } else {
+      state.traceStep[q.id] = 1;
+    }
+    renderTrace(q);
   });
 
   el.btnStepPrev.addEventListener("click", () => {
     const q = state.filtered[state.currentIdx];
     if (!q) return;
-    state.traceStep[q.id] = Math.max(1, (state.traceStep[q.id] || 1) - 1);
+    stopAutoPlay();
+    if (state.traceView === "jvm") {
+      state.jvmStep[q.id] = Math.max(1, (state.jvmStep[q.id] || 1) - 1);
+    } else {
+      state.traceStep[q.id] = Math.max(1, (state.traceStep[q.id] || 1) - 1);
+    }
     renderTrace(q);
   });
 
   el.btnStepNext.addEventListener("click", () => {
     const q = state.filtered[state.currentIdx];
     if (!q) return;
-    state.traceStep[q.id] = Math.min(q.traceRows.length, (state.traceStep[q.id] || 1) + 1);
+    stopAutoPlay();
+    if (state.traceView === "jvm") {
+      const trace = typeof JVM_TRACES !== "undefined" ? JVM_TRACES[q.id] : null;
+      const maxSteps = trace ? trace.steps.length : 1;
+      state.jvmStep[q.id] = Math.min(maxSteps, (state.jvmStep[q.id] || 1) + 1);
+    } else {
+      state.traceStep[q.id] = Math.min(q.traceRows.length, (state.traceStep[q.id] || 1) + 1);
+    }
     renderTrace(q);
   });
 
   el.btnStepAll.addEventListener("click", () => {
     const q = state.filtered[state.currentIdx];
     if (!q) return;
-    state.traceStep[q.id] = q.traceRows.length;
+    stopAutoPlay();
+    if (state.traceView === "jvm") {
+      const trace = typeof JVM_TRACES !== "undefined" ? JVM_TRACES[q.id] : null;
+      state.jvmStep[q.id] = trace ? trace.steps.length : 1;
+    } else {
+      state.traceStep[q.id] = q.traceRows.length;
+    }
     renderTrace(q);
   });
 

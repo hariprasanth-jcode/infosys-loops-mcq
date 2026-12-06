@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java MCQ</title>
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <header class="topbar">
@@ -191,15 +191,57 @@
 
           <div class="trace-box">
             <div class="trace-toolbar">
-              <h3>Dry-Run Trace</h3>
+              <div class="trace-view-tabs" role="tablist" aria-label="Trace View">
+                <button id="btn-view-jvm" class="trace-tab active" role="tab" aria-selected="true" type="button">
+                  JVM Memory
+                </button>
+                <button id="btn-view-table" class="trace-tab" role="tab" aria-selected="false" type="button">
+                  Trace Table
+                </button>
+              </div>
               <div class="stepper-controls">
-                <button id="btn-step-prev" class="btn-mini" type="button">◀ Step</button>
-                <span id="step-indicator" class="step-indicator">Step 1 / 1</span>
-                <button id="btn-step-next" class="btn-mini" type="button">Step ▶</button>
-                <button id="btn-step-all" class="btn-mini" type="button">All</button>
+                <button id="btn-play-jvm" class="btn-mini btn-play" type="button">Play</button>
+                <button id="btn-step-restart" class="btn-mini" type="button" title="Restart">↺</button>
+                <button id="btn-step-prev" class="btn-mini" type="button">◀</button>
+                <span id="step-indicator" class="step-indicator">1 / 1</span>
+                <button id="btn-step-next" class="btn-mini" type="button">▶</button>
+                <button id="btn-step-all" class="btn-mini" type="button">End</button>
+                <select id="select-speed" class="speed-select" aria-label="Playback Speed">
+                  <option value="1300">0.5x</option>
+                  <option value="750" selected>1x</option>
+                  <option value="350">2x</option>
+                </select>
               </div>
             </div>
-            <div class="table-scroll">
+
+            <!-- Animated JVM Memory View (Stack + Heap + Console) -->
+            <div id="jvm-stage" class="jvm-stage">
+              <div class="jvm-grid">
+                <div class="jvm-region">
+                  <div class="jvm-region-head">
+                    <span class="jvm-region-title">Stack Area</span>
+                    <span class="jvm-region-sub">Frames &amp; Locals</span>
+                  </div>
+                  <div id="jvm-stack" class="jvm-stack"></div>
+                </div>
+
+                <div class="jvm-region">
+                  <div class="jvm-region-head">
+                    <span class="jvm-region-title">Heap Memory</span>
+                    <span class="jvm-region-sub">Arrays &amp; Strings</span>
+                  </div>
+                  <div id="jvm-heap" class="jvm-heap"></div>
+                </div>
+              </div>
+
+              <div class="jvm-console">
+                <span class="console-label">Console (System.out)</span>
+                <code id="jvm-console-out" class="console-out">—</code>
+              </div>
+            </div>
+
+            <!-- Trace Table View -->
+            <div id="table-stage" class="table-scroll hidden">
               <table id="trace-table" class="trace-table">
                 <thead></thead>
                 <tbody></tbody>
@@ -215,7 +257,8 @@
     </footer>
   </main>
 
-  <script src="questions.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <script src="questions.js?v=16"></script>
+  <script src="jvm-traces.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
