@@ -3,6 +3,7 @@
 
   const state = {
     mode: "discussion", // "discussion" | "quiz"
+    activeTab: "question", // "question" | "questions"
     levelFilter: "all",
     topicFilter: "all",
     filtered: [...QUESTIONS],
@@ -16,11 +17,17 @@
   const el = {
     btnDiscussion: document.getElementById("btn-discussion-mode"),
     btnQuiz: document.getElementById("btn-quiz-mode"),
+    btnQuestionsTab: document.getElementById("btn-questions-tab"),
     btnTheme: document.getElementById("btn-theme"),
     btnReset: document.getElementById("btn-reset"),
     filterLevel: document.getElementById("filter-level"),
     filterTopic: document.getElementById("filter-topic"),
-    questionNav: document.getElementById("question-nav"),
+    questionCounter: document.getElementById("question-counter"),
+    questionsPanel: document.getElementById("questions-panel"),
+    questionsPanelSubtitle: document.getElementById("questions-panel-subtitle"),
+    questionsGrid: document.getElementById("questions-grid"),
+    questionCard: document.getElementById("question-card"),
+    shortcutsHint: document.querySelector(".shortcuts-hint"),
     scoreBanner: document.getElementById("score-banner"),
     scoreValue: document.getElementById("score-value"),
     scoreBreakdown: document.getElementById("score-breakdown"),
@@ -96,14 +103,32 @@
     render();
   }
 
-  function renderNav() {
-    el.questionNav.innerHTML = "";
+  function renderQuestionsDirectory() {
+    if (el.questionCounter) {
+      el.questionCounter.textContent =
+        state.filtered.length === 0
+          ? "0 matching questions"
+          : state.activeTab === "questions"
+            ? `${state.filtered.length} Questions`
+            : `Question ${state.currentIdx + 1} of ${state.filtered.length}`;
+    }
+
+    if (el.questionsPanelSubtitle) {
+      el.questionsPanelSubtitle.textContent = `Showing ${state.filtered.length} question${state.filtered.length === 1 ? "" : "s"} — click any card to open`;
+    }
+
+    el.questionsGrid.innerHTML = "";
+    if (state.filtered.length === 0) {
+      el.questionsGrid.innerHTML =
+        '<p class="q-tile-focus">No questions match the selected filters.</p>';
+      return;
+    }
+
     state.filtered.forEach((q, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "nav-pill";
-      btn.textContent = `Q${q.id}`;
-      if (idx === state.currentIdx) btn.classList.add("active");
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "q-tile";
+      if (idx === state.currentIdx) tile.classList.add("active");
 
       const picked = state.selections[q.id];
       const showResult =
@@ -111,16 +136,27 @@
         (state.mode === "quiz" && state.quizSubmitted);
 
       if (showResult && picked !== undefined) {
-        btn.classList.add(picked === q.correctIndex ? "correct" : "wrong");
+        tile.classList.add(picked === q.correctIndex ? "correct" : "wrong");
       } else if (picked !== undefined) {
-        btn.classList.add("answered");
+        tile.classList.add("answered");
       }
 
-      btn.addEventListener("click", () => {
+      tile.innerHTML = `
+        <div class="q-tile-top">
+          <span class="badge badge-num">Q${q.id}</span>
+          <span class="badge badge-level ${escapeHtml(q.level)}">${escapeHtml(q.level)}</span>
+          <span class="badge badge-topic">${escapeHtml(q.topicLabel)}</span>
+        </div>
+        <div class="q-tile-focus">${escapeHtml(q.focus)}</div>
+      `;
+
+      tile.addEventListener("click", () => {
         state.currentIdx = idx;
+        state.activeTab = "question";
+        updateNavTabs();
         render();
       });
-      el.questionNav.appendChild(btn);
+      el.questionsGrid.appendChild(tile);
     });
   }
 
@@ -159,7 +195,19 @@
     if (el.mcqCount) {
       el.mcqCount.textContent = String(QUESTIONS.length);
     }
-    renderNav();
+    renderQuestionsDirectory();
+
+    const showingDirectory = state.activeTab === "questions";
+    el.questionsPanel.classList.toggle("hidden", !showingDirectory);
+    el.questionCard.classList.toggle("hidden", showingDirectory);
+    if (el.shortcutsHint) {
+      el.shortcutsHint.classList.toggle("hidden", showingDirectory);
+    }
+    if (showingDirectory) {
+      el.scoreBanner.classList.add("hidden");
+      return;
+    }
+
     renderScoreBanner();
 
     if (state.filtered.length === 0) {
@@ -262,12 +310,30 @@
     }
   }
 
+  function updateNavTabs() {
+    const isQuestions = state.activeTab === "questions";
+    const isDiscussion = !isQuestions && state.mode === "discussion";
+    const isQuiz = !isQuestions && state.mode === "quiz";
+
+    el.btnDiscussion.classList.toggle("active", isDiscussion);
+    el.btnQuiz.classList.toggle("active", isQuiz);
+    el.btnQuestionsTab.classList.toggle("active", isQuestions);
+
+    el.btnDiscussion.setAttribute("aria-selected", String(isDiscussion));
+    el.btnQuiz.setAttribute("aria-selected", String(isQuiz));
+    el.btnQuestionsTab.setAttribute("aria-selected", String(isQuestions));
+  }
+
   function setMode(newMode) {
     state.mode = newMode;
-    el.btnDiscussion.classList.toggle("active", newMode === "discussion");
-    el.btnQuiz.classList.toggle("active", newMode === "quiz");
-    el.btnDiscussion.setAttribute("aria-selected", String(newMode === "discussion"));
-    el.btnQuiz.setAttribute("aria-selected", String(newMode === "quiz"));
+    state.activeTab = "question";
+    updateNavTabs();
+    render();
+  }
+
+  function openQuestionsTab() {
+    state.activeTab = "questions";
+    updateNavTabs();
     render();
   }
 
@@ -282,6 +348,7 @@
   // Event listeners
   el.btnDiscussion.addEventListener("click", () => setMode("discussion"));
   el.btnQuiz.addEventListener("click", () => setMode("quiz"));
+  el.btnQuestionsTab.addEventListener("click", openQuestionsTab);
 
   el.btnTheme.addEventListener("click", () => {
     const html = document.documentElement;
@@ -340,7 +407,10 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    if (
+      state.activeTab === "questions" ||
+      ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)
+    ) {
       return;
     }
     if (e.key === "ArrowLeft") {

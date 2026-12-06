@@ -225,51 +225,98 @@ button {
   font-size: 0.86rem;
 }
 
-.question-nav {
+.question-counter {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.4rem 0.8rem;
+}
+
+/* Questions Navigation Tab */
+.questions-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.35rem;
+  box-shadow: var(--shadow);
+}
+
+.questions-panel-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.nav-pill {
-  min-width: 36px;
-  height: 34px;
-  padding: 0 0.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+.questions-panel-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.questions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.75rem;
+}
+
+.q-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  text-align: left;
+  padding: 0.85rem 0.95rem;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
   color: var(--text);
-  font-weight: 600;
-  font-size: 0.82rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, transform 0.1s ease;
 }
 
-.nav-pill:hover {
+.q-tile:hover {
   border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
-.nav-pill.active {
-  background: var(--accent-strong);
+.q-tile.active {
   border-color: var(--accent-strong);
-  color: #fff;
-}
-
-.nav-pill.answered {
-  border-color: var(--accent);
   background: var(--accent-soft);
 }
 
-.nav-pill.correct {
-  background: var(--success-soft);
-  border-color: var(--success);
-  color: var(--success);
+.q-tile.answered {
+  border-color: var(--accent);
 }
 
-.nav-pill.wrong {
-  background: var(--danger-soft);
+.q-tile.correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.q-tile.wrong {
   border-color: var(--danger);
-  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.q-tile-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.q-tile-focus {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.35;
 }
 
 /* Score banner */

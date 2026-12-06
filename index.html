@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java MCQ</title>
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <header class="topbar">
@@ -17,12 +17,15 @@
       </div>
 
       <div class="controls">
-        <div class="mode-switch" role="tablist" aria-label="Application Mode">
+        <div class="mode-switch" role="tablist" aria-label="Application Navigation">
           <button id="btn-discussion-mode" class="mode-btn active" role="tab" aria-selected="true">
             Discussion Mode
           </button>
           <button id="btn-quiz-mode" class="mode-btn" role="tab" aria-selected="false">
             Evaluation Mode
+          </button>
+          <button id="btn-questions-tab" class="mode-btn" role="tab" aria-selected="false">
+            Questions
           </button>
         </div>
         <button id="btn-theme" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
@@ -64,7 +67,16 @@
         </div>
       </div>
 
-      <div id="question-nav" class="question-nav" aria-label="Question Selector"></div>
+      <div id="question-counter" class="question-counter" aria-live="polite">Question 1 of 70</div>
+    </section>
+
+    <!-- Questions Navigation Tab Panel -->
+    <section id="questions-panel" class="questions-panel hidden" aria-label="All Questions Directory">
+      <div class="questions-panel-header">
+        <h2>Questions Directory</h2>
+        <span id="questions-panel-subtitle" class="focus-tag">Select any question to open it</span>
+      </div>
+      <div id="questions-grid" class="questions-grid"></div>
     </section>
 
     <!-- Quiz Summary Banner (shown in Evaluation Mode after submission) -->
@@ -143,7 +155,7 @@
     </footer>
   </main>
 
-  <script src="questions.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="questions.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
