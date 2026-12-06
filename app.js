@@ -97,6 +97,18 @@
     expPanel: document.getElementById("explanation-panel"),
     expVerdict: document.getElementById("exp-verdict"),
     expText: document.getElementById("exp-text"),
+    tracePanel: document.getElementById("trace-panel"),
+    jvmEventBadge: document.getElementById("jvm-event-badge"),
+    busLoader: document.getElementById("bus-loader"),
+    busMethod: document.getElementById("bus-method"),
+    busStack: document.getElementById("bus-stack"),
+    busEngine: document.getElementById("bus-engine"),
+    busHeap: document.getElementById("bus-heap"),
+    busPc: document.getElementById("bus-pc"),
+    jvmArchCanvas: document.getElementById("jvm-arch-canvas"),
+    jvmArrowsSvg: document.getElementById("jvm-arrows-svg"),
+    jvmMethodArea: document.getElementById("jvm-method-area"),
+    jvmPcVal: document.getElementById("jvm-pc-val"),
     traceTable: document.getElementById("trace-table"),
     btnViewJvm: document.getElementById("btn-view-jvm"),
     btnViewTable: document.getElementById("btn-view-table"),
@@ -104,6 +116,7 @@
     tableStage: document.getElementById("table-stage"),
     jvmStack: document.getElementById("jvm-stack"),
     jvmHeap: document.getElementById("jvm-heap"),
+    jvmScp: document.getElementById("jvm-scp"),
     jvmConsoleOut: document.getElementById("jvm-console-out"),
     btnPlayJvm: document.getElementById("btn-play-jvm"),
     btnStepRestart: document.getElementById("btn-step-restart"),
@@ -364,11 +377,59 @@
     }, state.playSpeed);
   }
 
+  function drawJvmArrows() {
+    if (!el.jvmArrowsSvg || !el.jvmArchCanvas) return;
+    el.jvmArrowsSvg.innerHTML = "";
+    const canvasRect = el.jvmArchCanvas.getBoundingClientRect();
+    if (canvasRect.width < 10 || canvasRect.height < 10) return;
+
+    const defs = `
+      <defs>
+        <marker id="arrow-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" style="color: var(--primary);" />
+        </marker>
+        <marker id="arrow-scp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" style="color: var(--warn);" />
+        </marker>
+      </defs>`;
+    el.jvmArrowsSvg.innerHTML = defs;
+
+    const varNodes = el.jvmStack.querySelectorAll(".var-row[data-addr]");
+    varNodes.forEach((vNode) => {
+      const addr = vNode.getAttribute("data-addr");
+      const target =
+        el.jvmHeap.querySelector(`[data-addr="${addr}"]`) ||
+        el.jvmScp.querySelector(`[data-addr="${addr}"]`);
+      if (!target) return;
+
+      const vRect = vNode.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const x1 = vRect.right - canvasRect.left;
+      const y1 = vRect.top + vRect.height / 2 - canvasRect.top;
+      const x2 = tRect.left - canvasRect.left;
+      const y2 = tRect.top + Math.min(20, tRect.height / 2) - canvasRect.top;
+      const dx = Math.max(28, (x2 - x1) * 0.45);
+
+      const isScp = target.classList.contains("scp-chip");
+      const isHot = vNode.classList.contains("var-changed");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute(
+        "class",
+        `ref-path${isScp ? " ref-path-scp" : ""}${isHot ? " ref-path-hot" : ""}`
+      );
+      path.setAttribute("marker-end", `url(#${isScp ? "arrow-scp" : "arrow-primary"})`);
+      el.jvmArrowsSvg.appendChild(path);
+    });
+  }
+
   function renderJvmStage(q) {
     const trace = typeof JVM_TRACES !== "undefined" ? JVM_TRACES[q.id] : null;
     if (!trace || !trace.steps.length) {
+      el.jvmMethodArea.innerHTML = '<div class="heap-empty">Tester.class</div>';
       el.jvmStack.innerHTML = '<div class="heap-empty">No JVM trace available.</div>';
       el.jvmHeap.innerHTML = "";
+      el.jvmScp.innerHTML = "";
       el.jvmConsoleOut.textContent = "—";
       renderCode(q.code, null);
       return;
@@ -392,6 +453,24 @@
 
     renderCode(q.code, step.finished ? null : step.line);
 
+    const activeFrame = step.frames.length ? step.frames[step.frames.length - 1] : null;
+    const activeMethod = activeFrame ? activeFrame.method : null;
+
+    // Method Area & PC Register
+    const methods = trace.methods && trace.methods.length ? trace.methods : ["main(String[])"];
+    el.jvmMethodArea.innerHTML = `
+      <div class="class-badge">Class: Tester</div>
+      ${methods
+        .map((sig) => {
+          const mName = sig.split("(")[0];
+          const isActive = activeMethod === mName;
+          return `<div class="method-item ${isActive ? "method-active" : ""}"><span>${escapeHtml(sig)}</span>${isActive ? "<span>ACTIVE</span>" : ""}</div>`;
+        })
+        .join("")}
+    `;
+    el.jvmPcVal.textContent = step.finished ? "Halted" : `Line ${step.line}`;
+    el.busPc.textContent = step.finished ? "End" : `L${step.line}`;
+
     // Map heap address -> list of variable names referencing it
     const addrRefs = {};
     step.frames.forEach((fr) => {
@@ -402,6 +481,10 @@
         }
       });
     });
+
+    let anyVarChanged = false;
+    let framePushed = Boolean(prevStep && step.frames.length > prevStep.frames.length);
+    let framePopped = Boolean(prevStep && step.frames.length < prevStep.frames.length);
 
     // Stack Area
     if (step.frames.length === 0) {
@@ -417,7 +500,7 @@
           const prevVars = {};
           if (prevFrame) {
             prevFrame.vars.forEach((pv) => {
-              prevVars[pv.name] = pv.addr ? `${pv.addr}:${pv.text}` : pv.text;
+              prevVars[pv.name] = { sig: pv.addr ? `${pv.addr}:${pv.text}` : pv.text, text: pv.text, addr: pv.addr };
             });
           }
 
@@ -425,14 +508,22 @@
             ? fr.vars
                 .map((v) => {
                   const curSig = v.addr ? `${v.addr}:${v.text}` : v.text;
-                  const changed = !prevFrame || prevVars[v.name] !== curSig;
+                  const prevEntry = prevVars[v.name];
+                  const changed = !prevFrame || !prevEntry || prevEntry.sig !== curSig;
+                  if (changed) anyVarChanged = true;
+
+                  const deltaHtml =
+                    prevEntry && prevEntry.sig !== curSig
+                      ? `<span class="var-delta">${escapeHtml(prevEntry.addr ? "@" + prevEntry.addr : prevEntry.text)} →</span>`
+                      : "";
+
                   const valMarkup = v.addr
                     ? `<span class="addr-badge">@${escapeHtml(v.addr)}</span>`
                     : `<span class="var-val">${escapeHtml(v.text)}</span>`;
                   return `
-                    <div class="var-row ${changed ? "var-changed" : ""}">
+                    <div class="var-row ${changed ? "var-changed" : ""}" ${v.addr ? `data-addr="${escapeHtml(v.addr)}"` : ""}>
                       <span><span class="var-type">${escapeHtml(v.type)}</span><span class="var-name">${escapeHtml(v.name)}</span></span>
-                      <span>${valMarkup}</span>
+                      <span>${deltaHtml}${valMarkup}</span>
                     </div>`;
                 })
                 .join("")
@@ -443,7 +534,7 @@
             <div class="stack-frame ${isTop ? "top-frame" : ""}">
               <div class="frame-head">
                 <span>${escapeHtml(fr.method)}()</span>
-                <span class="frame-line">line ${fr.line}</span>
+                <span class="frame-line">PC: line ${fr.line}</span>
               </div>
               <div class="var-list">${varsHtml}</div>
             </div>`;
@@ -451,7 +542,7 @@
         .join("");
     }
 
-    // Heap Memory
+    // Separate Object Heap vs String Constant Pool (SCP)
     const prevHeapMap = {};
     if (prevStep) {
       prevStep.heap.forEach((ph) => {
@@ -459,20 +550,27 @@
       });
     }
 
-    if (step.heap.length === 0) {
+    const scpLive = step.heap.filter((h) => h.kind === "string" && h.pool === "scp");
+    const objectHeap = step.heap.filter((h) => !(h.kind === "string" && h.pool === "scp"));
+
+    let anyHeapMutated = false;
+
+    if (objectHeap.length === 0) {
       el.jvmHeap.innerHTML =
-        '<div class="heap-empty">No heap objects allocated (primitives live on Stack).</div>';
+        '<div class="heap-empty">No runtime heap objects (arrays / new Strings).</div>';
     } else {
-      el.jvmHeap.innerHTML = step.heap
+      el.jvmHeap.innerHTML = objectHeap
         .map((h) => {
           const prevH = prevHeapMap[h.addr];
-          const refs = addrRefs[h.addr] ? addrRefs[h.addr].join(", ") : "unreferenced";
+          if (!prevH) anyHeapMutated = true;
+          const refs = addrRefs[h.addr] ? addrRefs[h.addr].join(", ") : "GC eligible";
           let bodyHtml = "";
 
           if (h.kind === "array") {
             const cells = (h.items || [])
               .map((val, idx) => {
                 const mutated = prevH && prevH.items && prevH.items[idx] !== val;
+                if (mutated) anyHeapMutated = true;
                 return `
                   <div class="heap-cell ${mutated ? "cell-mutated" : ""}">
                     <span class="cell-idx">[${idx}]</span>
@@ -491,6 +589,7 @@
                       prevH.rows &&
                       prevH.rows[rIdx] &&
                       prevH.rows[rIdx][cIdx] !== cell;
+                    if (mutated) anyHeapMutated = true;
                     return `<td class="${mutated ? "cell-mutated" : ""}">${escapeHtml(cell)}</td>`;
                   })
                   .join("");
@@ -503,9 +602,9 @@
           }
 
           return `
-            <div class="heap-obj">
+            <div class="heap-obj" data-addr="${escapeHtml(h.addr)}">
               <div class="heap-obj-head">
-                <span><span class="addr-badge">@${escapeHtml(h.addr)}</span> <span class="heap-type">${escapeHtml(h.kind === "string" ? "String" : h.type || h.kind)}</span></span>
+                <span><span class="addr-badge">@${escapeHtml(h.addr)}</span> <span class="heap-type">${escapeHtml(h.kind === "string" ? "String (heap)" : h.type || h.kind)}</span></span>
                 <span class="heap-refs">← ${escapeHtml(refs)}</span>
               </div>
               ${bodyHtml}
@@ -514,9 +613,57 @@
         .join("");
     }
 
+    // String Constant Pool (SCP)
+    const liveScpVals = new Set(scpLive.map((h) => h.value));
+    const idleLiterals = (trace.scpLiterals || []).filter((lit) => !liveScpVals.has(lit));
+
+    if (scpLive.length === 0 && idleLiterals.length === 0) {
+      el.jvmScp.innerHTML = '<div class="heap-empty">No String literals in constant pool.</div>';
+    } else {
+      const liveChips = scpLive
+        .map((h) => {
+          const refs = addrRefs[h.addr] ? addrRefs[h.addr].join(", ") : "pooled";
+          return `
+            <div class="scp-chip scp-linked" data-addr="${escapeHtml(h.addr)}">
+              <span class="addr-badge">@${escapeHtml(h.addr)}</span>
+              <span class="heap-str-val">"${escapeHtml(h.value)}"</span>
+              <span class="heap-refs">← ${escapeHtml(refs)}</span>
+            </div>`;
+        })
+        .join("");
+
+      const idleChips = idleLiterals
+        .map(
+          (lit) =>
+            `<div class="scp-chip scp-idle"><span class="heap-str-val">"${escapeHtml(lit)}"</span><span class="subbox-sub">literal</span></div>`
+        )
+        .join("");
+
+      el.jvmScp.innerHTML = liveChips + idleChips;
+    }
+
+    // Execution Bus & Activity Badge
+    const printedNow = prevStep && step.out !== prevStep.out;
+    el.busLoader.classList.toggle("bus-active", stepNum === 1);
+    el.busMethod.classList.toggle("bus-active", Boolean(activeMethod));
+    el.busStack.classList.toggle("bus-active", framePushed || framePopped || anyVarChanged);
+    el.busEngine.classList.toggle("bus-active", !step.finished);
+    el.busHeap.classList.toggle("bus-active", anyHeapMutated || step.heap.length > 0);
+
+    let eventText = `Line ${step.line} · ${activeMethod ? activeMethod + "()" : "Done"}`;
+    if (step.finished) eventText = "Execution complete · main() popped";
+    else if (framePushed) eventText = `Call ${activeMethod}() pushed onto Stack`;
+    else if (framePopped) eventText = `Returned to ${activeMethod}()`;
+    else if (printedNow) eventText = "Console output written";
+    else if (anyHeapMutated) eventText = "Heap memory updated";
+    else if (anyVarChanged) eventText = "Stack variable updated";
+    el.jvmEventBadge.textContent = eventText;
+
     const outText = step.out ? step.out.replace(/\n$/, "") : "";
     const infNote = trace.truncated && stepNum === totalSteps ? "  [∞ infinite loop]" : "";
     el.jvmConsoleOut.textContent = (outText || "—") + infNote;
+
+    requestAnimationFrame(drawJvmArrows);
   }
 
   function renderTableStage(q) {
@@ -584,6 +731,7 @@
     }
     if (showingDirectory) {
       el.scoreBanner.classList.add("hidden");
+      el.tracePanel.classList.add("hidden");
       return;
     }
 
@@ -600,6 +748,7 @@
       el.qCode.textContent = "";
       el.optionsList.innerHTML = "";
       el.expPanel.classList.add("hidden");
+      el.tracePanel.classList.add("hidden");
       el.btnPrev.disabled = true;
       el.btnNext.disabled = true;
       el.btnReveal.classList.add("hidden");
@@ -689,6 +838,7 @@
 
     if (isRevealed) {
       el.expPanel.classList.remove("hidden");
+      el.tracePanel.classList.remove("hidden");
       const correctLabel = `${displayCorrectLetter}) ${q.options[q.correctIndex]}`;
       if (picked === undefined) {
         el.expVerdict.className = "exp-verdict info";
@@ -706,6 +856,7 @@
     } else {
       stopAutoPlay();
       el.expPanel.classList.add("hidden");
+      el.tracePanel.classList.add("hidden");
     }
   }
 
@@ -848,10 +999,19 @@
     stopAutoPlay();
     state.revealed[q.id] = !state.revealed[q.id];
     if (state.revealed[q.id]) {
-      if (state.traceStep[q.id] === undefined) state.traceStep[q.id] = 1;
-      if (state.jvmStep[q.id] === undefined) state.jvmStep[q.id] = 1;
+      state.traceStep[q.id] = 1;
+      state.jvmStep[q.id] = 1;
     }
     render();
+    if (state.revealed[q.id] && state.traceView === "jvm") {
+      startAutoPlay(q);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!el.tracePanel.classList.contains("hidden") && state.traceView === "jvm") {
+      drawJvmArrows();
+    }
   });
 
   el.btnViewJvm.addEventListener("click", () => {

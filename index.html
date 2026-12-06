@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java MCQ</title>
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <header class="topbar">
@@ -182,73 +182,124 @@
           <span id="answered-status" class="muted-text"></span>
         </div>
 
-        <!-- Dynamic Explanation & Step-by-Step Dry-Run Stepper -->
+        <!-- Explanation Verdict (Right Pane) -->
         <section id="explanation-panel" class="explanation-panel hidden" aria-live="polite">
           <div class="exp-header">
             <span id="exp-verdict" class="exp-verdict"></span>
           </div>
           <p id="exp-text" class="exp-text"></p>
+        </section>
+      </div>
+    </section>
 
-          <div class="trace-box">
-            <div class="trace-toolbar">
-              <div class="trace-view-tabs" role="tablist" aria-label="Trace View">
-                <button id="btn-view-jvm" class="trace-tab active" role="tab" aria-selected="true" type="button">
-                  JVM Memory
-                </button>
-                <button id="btn-view-table" class="trace-tab" role="tab" aria-selected="false" type="button">
-                  Trace Table
-                </button>
+    <!-- Full-Width Animated JVM Architecture & Dry-Run Trace Panel -->
+    <section id="trace-panel" class="trace-panel hidden" aria-live="polite">
+      <div class="trace-toolbar">
+        <div class="trace-left">
+          <div class="trace-view-tabs" role="tablist" aria-label="Trace View">
+            <button id="btn-view-jvm" class="trace-tab active" role="tab" aria-selected="true" type="button">
+              JVM Architecture
+            </button>
+            <button id="btn-view-table" class="trace-tab" role="tab" aria-selected="false" type="button">
+              Trace Table
+            </button>
+          </div>
+          <span id="jvm-event-badge" class="event-badge">Ready</span>
+        </div>
+
+        <div class="stepper-controls">
+          <button id="btn-play-jvm" class="btn-mini btn-play" type="button">Play</button>
+          <button id="btn-step-restart" class="btn-mini" type="button" title="Restart">↺</button>
+          <button id="btn-step-prev" class="btn-mini" type="button">◀</button>
+          <span id="step-indicator" class="step-indicator">1 / 1</span>
+          <button id="btn-step-next" class="btn-mini" type="button">▶</button>
+          <button id="btn-step-all" class="btn-mini" type="button">End</button>
+          <select id="select-speed" class="speed-select" aria-label="Playback Speed">
+            <option value="1300">0.5x</option>
+            <option value="750" selected>1x</option>
+            <option value="350">2x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Complete JVM Architecture View -->
+      <div id="jvm-stage" class="jvm-stage">
+        <div class="jvm-bus">
+          <span id="bus-loader" class="bus-node">ClassLoader</span>
+          <span class="bus-arrow">→</span>
+          <span id="bus-method" class="bus-node">Method Area</span>
+          <span class="bus-arrow">↔</span>
+          <span id="bus-stack" class="bus-node">Stack Memory</span>
+          <span class="bus-arrow">↔</span>
+          <span id="bus-engine" class="bus-node">Execution Engine (PC: <strong id="bus-pc">L1</strong>)</span>
+          <span class="bus-arrow">↔</span>
+          <span id="bus-heap" class="bus-node">Heap &amp; SCP</span>
+        </div>
+
+        <div id="jvm-arch-canvas" class="jvm-arch-canvas">
+          <svg id="jvm-arrows-svg" class="jvm-arrows-svg" aria-hidden="true"></svg>
+
+          <div class="jvm-arch-grid">
+            <!-- Col 1: Method Area & PC Register -->
+            <div class="jvm-region">
+              <div class="jvm-region-head">
+                <span class="jvm-region-title">Method Area</span>
+                <span class="jvm-region-sub">Class &amp; Bytecode</span>
               </div>
-              <div class="stepper-controls">
-                <button id="btn-play-jvm" class="btn-mini btn-play" type="button">Play</button>
-                <button id="btn-step-restart" class="btn-mini" type="button" title="Restart">↺</button>
-                <button id="btn-step-prev" class="btn-mini" type="button">◀</button>
-                <span id="step-indicator" class="step-indicator">1 / 1</span>
-                <button id="btn-step-next" class="btn-mini" type="button">▶</button>
-                <button id="btn-step-all" class="btn-mini" type="button">End</button>
-                <select id="select-speed" class="speed-select" aria-label="Playback Speed">
-                  <option value="1300">0.5x</option>
-                  <option value="750" selected>1x</option>
-                  <option value="350">2x</option>
-                </select>
+              <div id="jvm-method-area" class="method-area"></div>
+              <div class="pc-box">
+                <span class="pc-label">PC Register</span>
+                <span id="jvm-pc-val" class="pc-val">Line 1</span>
               </div>
             </div>
 
-            <!-- Animated JVM Memory View (Stack + Heap + Console) -->
-            <div id="jvm-stage" class="jvm-stage">
-              <div class="jvm-grid">
-                <div class="jvm-region">
-                  <div class="jvm-region-head">
-                    <span class="jvm-region-title">Stack Area</span>
-                    <span class="jvm-region-sub">Frames &amp; Locals</span>
-                  </div>
-                  <div id="jvm-stack" class="jvm-stack"></div>
-                </div>
-
-                <div class="jvm-region">
-                  <div class="jvm-region-head">
-                    <span class="jvm-region-title">Heap Memory</span>
-                    <span class="jvm-region-sub">Arrays &amp; Strings</span>
-                  </div>
-                  <div id="jvm-heap" class="jvm-heap"></div>
-                </div>
+            <!-- Col 2: Stack Memory -->
+            <div class="jvm-region">
+              <div class="jvm-region-head">
+                <span class="jvm-region-title">Stack Memory</span>
+                <span class="jvm-region-sub">Call Frames &amp; Locals</span>
               </div>
-
-              <div class="jvm-console">
-                <span class="console-label">Console (System.out)</span>
-                <code id="jvm-console-out" class="console-out">—</code>
-              </div>
+              <div id="jvm-stack" class="jvm-stack"></div>
             </div>
 
-            <!-- Trace Table View -->
-            <div id="table-stage" class="table-scroll hidden">
-              <table id="trace-table" class="trace-table">
-                <thead></thead>
-                <tbody></tbody>
-              </table>
+            <!-- Col 3: Heap Memory & String Constant Pool -->
+            <div class="jvm-region jvm-heap-shell">
+              <div class="jvm-region-head">
+                <span class="jvm-region-title">Heap Memory</span>
+                <span class="jvm-region-sub">Objects &amp; String Pool</span>
+              </div>
+
+              <div class="heap-subbox">
+                <div class="subbox-head">
+                  <span>Object Heap</span>
+                  <span class="subbox-sub">Arrays &amp; Runtime Strings</span>
+                </div>
+                <div id="jvm-heap" class="jvm-heap"></div>
+              </div>
+
+              <div class="heap-subbox scp-box">
+                <div class="subbox-head">
+                  <span>String Constant Pool (SCP)</span>
+                  <span class="subbox-sub">Interned Literals</span>
+                </div>
+                <div id="jvm-scp" class="jvm-scp"></div>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
+
+        <div class="jvm-console">
+          <span class="console-label">Console (System.out)</span>
+          <code id="jvm-console-out" class="console-out">—</code>
+        </div>
+      </div>
+
+      <!-- Trace Table View -->
+      <div id="table-stage" class="table-scroll hidden">
+        <table id="trace-table" class="trace-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
 
@@ -257,8 +308,8 @@
     </footer>
   </main>
 
-  <script src="questions.js?v=16"></script>
-  <script src="jvm-traces.js?v=16"></script>
-  <script src="app.js?v=16"></script>
+  <script src="questions.js?v=17"></script>
+  <script src="jvm-traces.js?v=17"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
