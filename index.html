@@ -1,49 +1,58 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java MCQ</title>
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div>
-          <h1>Java MCQ</h1>
-          <p class="subtitle">for · while · do-while · 1D/2D arrays · static methods · Strings (<span id="mcq-count">70</span> MCQs)</p>
-        </div>
+        <h1>Java MCQ</h1>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <span class="subtitle"><span id="mcq-count">70</span> Questions · Loops, Arrays, Methods &amp; Strings</span>
       </div>
 
-      <div class="controls">
-        <div class="mode-switch" role="tablist" aria-label="Application Navigation">
-          <button id="btn-discussion-mode" class="mode-btn active" role="tab" aria-selected="true">
-            Discussion Mode
-          </button>
-          <button id="btn-quiz-mode" class="mode-btn" role="tab" aria-selected="false">
-            Evaluation Mode
-          </button>
-          <button id="btn-questions-tab" class="mode-btn" role="tab" aria-selected="false">
-            Questions
-          </button>
+      <nav class="nav-tabs" role="tablist" aria-label="Workspace Navigation">
+        <button id="btn-discussion-mode" class="nav-tab active" role="tab" aria-selected="true">
+          Discussion
+        </button>
+        <button id="btn-quiz-mode" class="nav-tab" role="tab" aria-selected="false">
+          Evaluation
+        </button>
+        <button id="btn-questions-tab" class="nav-tab" role="tab" aria-selected="false">
+          Questions <span id="tab-q-count" class="tab-count">70</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div id="quiz-timer" class="timer-pill hidden" aria-live="off">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span id="timer-display">00:00</span>
         </div>
-        <button id="btn-theme" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
-          ☀️
+        <button id="btn-theme" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg id="icon-theme" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
         </button>
-        <button id="btn-reset" class="secondary-btn" title="Reset answers">
-          Reset
-        </button>
+        <button id="btn-reset" class="btn-ghost" title="Reset session">Reset</button>
       </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress-fill" class="progress-fill"></div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Filter & Navigator Bar -->
-    <section class="toolbar" aria-label="Filters and Question Navigation">
+    <!-- Filter & Dynamic Session Controls -->
+    <section class="toolbar" aria-label="Filters and Session Controls">
       <div class="filters">
         <div class="filter-group">
-          <label for="filter-level">Level:</label>
+          <label for="filter-level">Level</label>
           <select id="filter-level">
             <option value="all">All Levels</option>
             <option value="Basic">Basic</option>
@@ -51,8 +60,9 @@
             <option value="Advanced">Advanced</option>
           </select>
         </div>
+
         <div class="filter-group">
-          <label for="filter-topic">Topic:</label>
+          <label for="filter-topic">Topic</label>
           <select id="filter-topic">
             <option value="all">All Topics</option>
             <option value="for">for loop</option>
@@ -65,97 +75,147 @@
             <option value="strings">Strings</option>
           </select>
         </div>
+
+        <div class="filter-group">
+          <label for="filter-limit">Session</label>
+          <select id="filter-limit">
+            <option value="all">All Matching</option>
+            <option value="10">10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="25">25 Questions</option>
+            <option value="flagged">Flagged Only</option>
+          </select>
+        </div>
       </div>
 
-      <div id="question-counter" class="question-counter" aria-live="polite">Question 1 of 70</div>
+      <div class="session-tools">
+        <button id="btn-shuffle-questions" class="btn-outline" type="button" title="Randomize question order">
+          Shuffle Order
+        </button>
+        <button id="btn-shuffle-options" class="btn-outline" type="button" aria-pressed="false" title="Randomize A/B/C/D options">
+          Shuffle Options: Off
+        </button>
+        <span id="question-counter" class="counter-text" aria-live="polite">1 / 70</span>
+      </div>
+    </section>
+
+    <!-- Evaluation Summary Banner -->
+    <section id="score-banner" class="score-banner hidden" aria-live="polite">
+      <div class="score-main">
+        <div>
+          <span class="score-label">Evaluation Score</span>
+          <h2 id="score-value">0 / 70</h2>
+        </div>
+        <div id="score-breakdown" class="score-breakdown"></div>
+      </div>
+      <button id="btn-retake" class="btn-primary" type="button">Retake</button>
     </section>
 
     <!-- Questions Navigation Tab Panel -->
-    <section id="questions-panel" class="questions-panel hidden" aria-label="All Questions Directory">
+    <section id="questions-panel" class="questions-panel hidden" aria-label="Questions Directory">
       <div class="questions-panel-header">
-        <h2>Questions Directory</h2>
-        <span id="questions-panel-subtitle" class="focus-tag">Select any question to open it</span>
+        <div>
+          <h2>Questions Directory</h2>
+          <span id="questions-panel-subtitle" class="muted-text">Select a question to open it</span>
+        </div>
+        <div class="directory-legend">
+          <span class="legend-item"><i class="dot dot-answered"></i> Answered</span>
+          <span class="legend-item"><i class="dot dot-correct"></i> Correct</span>
+          <span class="legend-item"><i class="dot dot-wrong"></i> Wrong</span>
+          <span class="legend-item"><i class="dot dot-flagged"></i> Flagged</span>
+        </div>
       </div>
       <div id="questions-grid" class="questions-grid"></div>
     </section>
 
-    <!-- Quiz Summary Banner (shown in Evaluation Mode after submission) -->
-    <section id="score-banner" class="score-banner hidden" aria-live="polite">
-      <div class="score-main">
-        <div>
-          <span class="score-label">Evaluation Result</span>
-          <h2 id="score-value">0 / 10</h2>
-        </div>
-        <div id="score-breakdown" class="score-breakdown"></div>
-      </div>
-      <button id="btn-retake" class="primary-btn">Retake Evaluation</button>
-    </section>
-
-    <!-- Question Card -->
-    <article id="question-card" class="question-card">
-      <div class="card-header">
-        <div class="badges">
-          <span id="q-number" class="badge badge-num">Q1</span>
-          <span id="q-level" class="badge badge-level">Basic</span>
-          <span id="q-topic" class="badge badge-topic">for loop</span>
-        </div>
-        <span id="q-focus" class="focus-tag"></span>
-      </div>
-
-      <h2 id="q-prompt" class="q-prompt"></h2>
-
-      <div class="code-wrapper">
-        <div class="code-header">
-          <span>Java Snippet</span>
-          <button id="btn-copy-code" class="copy-btn" type="button">Copy Code</button>
-        </div>
-        <pre class="code-block"><code id="q-code"></code></pre>
-      </div>
-
-      <div id="options-list" class="options-list" role="radiogroup" aria-label="Answer Options"></div>
-
-      <!-- Action Footer -->
-      <div class="card-footer">
-        <div class="nav-buttons">
-          <button id="btn-prev" class="secondary-btn" type="button">← Previous</button>
-          <button id="btn-next" class="secondary-btn" type="button">Next →</button>
-        </div>
-
-        <div class="action-buttons">
-          <button id="btn-reveal" class="primary-btn" type="button">
-            Reveal Answer &amp; Dry-Run
-          </button>
-          <button id="btn-submit-quiz" class="primary-btn hidden" type="button">
-            Submit Evaluation
-          </button>
-        </div>
-      </div>
-
-      <!-- Explanation & Dry-Run Trace -->
-      <section id="explanation-panel" class="explanation-panel hidden" aria-live="polite">
-        <div class="exp-header">
-          <span id="exp-verdict" class="exp-verdict"></span>
-        </div>
-        <p id="exp-text" class="exp-text"></p>
-
-        <div class="trace-box">
-          <h3>Step-by-Step Dry-Run Trace</h3>
-          <div class="table-scroll">
-            <table id="trace-table" class="trace-table">
-              <thead></thead>
-              <tbody></tbody>
-            </table>
+    <!-- Active Question Workspace (Split Pane on Desktop) -->
+    <section id="question-workspace" class="workspace">
+      <!-- Left Pane: Problem Statement & Code -->
+      <div class="pane pane-problem">
+        <div class="pane-header">
+          <div class="meta-tags">
+            <span id="q-number" class="tag tag-id">Q1</span>
+            <span id="q-level" class="tag tag-level">Basic</span>
+            <span id="q-topic" class="tag tag-topic">for loop</span>
+          </div>
+          <div class="pane-tools">
+            <button id="btn-flag" class="btn-flag" type="button" aria-pressed="false" title="Flag question for discussion">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+              <span>Flag</span>
+            </button>
           </div>
         </div>
-      </section>
-    </article>
+
+        <p id="q-focus" class="focus-line"></p>
+        <h2 id="q-prompt" class="q-prompt"></h2>
+
+        <div class="code-wrapper">
+          <div class="code-header">
+            <span>Tester.java</span>
+            <button id="btn-copy-code" class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre class="code-block"><code id="q-code"></code></pre>
+        </div>
+      </div>
+
+      <!-- Right Pane: Options, Controls & Interactive Step-by-Step Dry-Run -->
+      <div class="pane pane-interaction">
+        <div class="interaction-top">
+          <span class="section-kicker">Select Output / Missing Line</span>
+          <div class="nav-buttons">
+            <button id="btn-prev" class="btn-outline" type="button">Prev</button>
+            <button id="btn-next" class="btn-outline" type="button">Next</button>
+          </div>
+        </div>
+
+        <div id="options-list" class="options-list" role="radiogroup" aria-label="Answer Options"></div>
+
+        <div class="action-bar">
+          <button id="btn-reveal" class="btn-primary" type="button">
+            Check &amp; Trace
+          </button>
+          <button id="btn-submit-quiz" class="btn-primary hidden" type="button">
+            Submit Evaluation
+          </button>
+          <span id="answered-status" class="muted-text"></span>
+        </div>
+
+        <!-- Dynamic Explanation & Step-by-Step Dry-Run Stepper -->
+        <section id="explanation-panel" class="explanation-panel hidden" aria-live="polite">
+          <div class="exp-header">
+            <span id="exp-verdict" class="exp-verdict"></span>
+          </div>
+          <p id="exp-text" class="exp-text"></p>
+
+          <div class="trace-box">
+            <div class="trace-toolbar">
+              <h3>Dry-Run Trace</h3>
+              <div class="stepper-controls">
+                <button id="btn-step-prev" class="btn-mini" type="button">◀ Step</button>
+                <span id="step-indicator" class="step-indicator">Step 1 / 1</span>
+                <button id="btn-step-next" class="btn-mini" type="button">Step ▶</button>
+                <button id="btn-step-all" class="btn-mini" type="button">All</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table id="trace-table" class="trace-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
 
     <footer class="shortcuts-hint">
-      <span>Keyboard shortcuts (Discussion Mode): <kbd>←</kbd> <kbd>→</kbd> Navigate · <kbd>R</kbd> Reveal/Hide Answer · <kbd>1</kbd>–<kbd>4</kbd> Select Option</span>
+      <span>Shortcuts: <kbd>←</kbd> <kbd>→</kbd> Question · <kbd>1</kbd>–<kbd>4</kbd> Pick Option · <kbd>R</kbd> Reveal · <kbd>S</kbd> Step Trace · <kbd>F</kbd> Flag</span>
     </footer>
   </main>
 
-  <script src="questions.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="questions.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
