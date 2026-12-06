@@ -1,6 +1,6 @@
 # Java Loops — Trainee Internal Evaluation App
 
-Interactive web application containing 70 MCQs (output prediction, find-the-missing-line, `switch`/fall-through, pen-and-paper 1D/2D array tracing, `static` methods, and hard-level `String` / `StringBuilder` programs) across Basic, Intermediate, and Advanced levels for trainee discussions and internal evaluation.
+Interactive web application containing 70 MCQs (output prediction, find-the-missing-line, `switch`/fall-through, pen-and-paper 1D/2D array tracing, `static` methods, and hard-level `String` programs) across Basic, Intermediate, and Advanced levels for trainee discussions and internal evaluation.
 
 ## Features
 - **Discussion Mode**: Present questions one by one, highlight trainee picks, and reveal answers with a step-by-step dry-run trace table.

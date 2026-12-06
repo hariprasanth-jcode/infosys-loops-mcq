@@ -2272,38 +2272,40 @@ System.out.println(sum + " " + r + " " + c);`,
     id: 64,
     level: "Advanced",
     topic: "strings",
-    topicLabel: "StringBuilder · mutating loop",
-    focus: "Shifting indices during deleteCharAt & insert in for loop",
+    topicLabel: "String · while + substring",
+    focus: "Removing matched pairs via indexOf & substring slicing",
     prompt: "What will be the output of the code given below?",
     code: `public class Tester {
     public static void main(String[] args) {
-        StringBuilder sb = new StringBuilder("abcde");
-        for (int i = 0; i < sb.length(); i++) {
-            char ch = sb.charAt(i);
-            if (ch == 'b' || ch == 'd') {
-                sb.deleteCharAt(i);
+        String s = "abcaab";
+        String out = "";
+        while (s.length() > 1) {
+            char first = s.charAt(0);
+            int nextIdx = s.indexOf(first, 1);
+            if (nextIdx != -1) {
+                out += first;
+                s = s.substring(1, nextIdx) + s.substring(nextIdx + 1);
             } else {
-                sb.insert(i, ch);
-                i++;
+                s = s.substring(1);
             }
         }
-        System.out.println(sb);
+        System.out.println(out + ":" + s);
     }
 }`,
     options: [
-      "aaccee",
-      "aace",
-      "aaabccdee",
-      "aacc"
+      "aba:c",
+      "ab:a",
+      "aab:c",
+      "ab:ca"
     ],
     correctIndex: 1,
     explanation:
-      "i=0 ('a'): insert duplicates 'a' -> \"aabcde\", i++ (1) + header i++ (2). i=2 ('b'): deleteCharAt(2) yields \"aacde\" (now index 2 is 'c'!), then header i++ makes i=3, skipping 'c'! i=3 ('d'): deleteCharAt(3) yields \"aace\", header i++ makes i=4 and exits.",
-    traceHeaders: ["i (start)", "sb (before)", "charAt(i)", "Action & sb (after)", "next i"],
+      "Iter 1 (s=\"abcaab\"): first='a', nextIdx=3 -> out=\"a\", s=\"bc\"+\"ab\"=\"bcab\". Iter 2 (s=\"bcab\"): first='b', nextIdx=3 -> out=\"ab\", s=\"ca\"+\"\"=\"ca\". Iter 3 (s=\"ca\"): first='c', nextIdx=-1 -> s=\"a\". Loop exits (length 1) and prints ab:a.",
+    traceHeaders: ["Iter", "s (before)", "first & nextIdx", "out (after)", "s (after)"],
     traceRows: [
-      ["0", "\"abcde\"", "'a'", "insert(0,'a') -> \"aabcde\", i++", "2"],
-      ["2", "\"aabcde\"", "'b'", "deleteCharAt(2) -> \"aacde\" (skips 'c')", "3"],
-      ["3", "\"aacde\"", "'d'", "deleteCharAt(3) -> \"aace\"", "4 (exit)"]
+      ["1", "\"abcaab\"", "'a', nextIdx = 3", "\"a\"", "\"bcab\""],
+      ["2", "\"bcab\"", "'b', nextIdx = 3", "\"ab\"", "\"ca\""],
+      ["3", "\"ca\"", "'c', nextIdx = -1", "\"ab\"", "\"a\" (len 1, exit)"]
     ]
   },
   {
@@ -2474,37 +2476,39 @@ System.out.println(sum + " " + r + " " + c);`,
     id: 69,
     level: "Advanced",
     topic: "strings",
-    topicLabel: "String vs StringBuilder",
-    focus: "Immutable String vs mutable StringBuilder reference in method",
+    topicLabel: "String · trim, upper & concat",
+    focus: "Immutable String parameter reassignment, discarded toUpperCase & rotation",
     prompt: "What will be the output of the code given below?",
     code: `public class Tester {
-    static void alter(String s, StringBuilder sb) {
-        s = s + "!";
-        sb.append("!");
-        sb = new StringBuilder("reset");
-        sb.append("?");
+    static String shift(String s) {
+        s = s.trim();
+        s.toUpperCase();
+        if (s.length() > 3) {
+            return s.substring(1, 4).concat(s.substring(0, 1));
+        }
+        return s;
     }
     public static void main(String[] args) {
-        String str = "hi";
-        StringBuilder buf = new StringBuilder("hi");
-        alter(str, buf);
-        System.out.println(str + " " + buf);
+        String text = "  java  ";
+        String res = shift(text);
+        System.out.println(text.length() + " " + res + " " + text.trim().equals(res));
     }
 }`,
     options: [
-      "hi! reset?",
-      "hi reset?",
-      "hi! hi!",
-      "hi hi!"
+      "4 JAVA false",
+      "4 avaj false",
+      "8 AVAJ false",
+      "8 avaj false"
     ],
     correctIndex: 3,
     explanation:
-      "s = s + \"!\" creates a new String assigned only to local parameter s, leaving str as \"hi\". sb.append(\"!\") mutates the shared StringBuilder object to \"hi!\", and subsequent sb = new StringBuilder(\"reset\") only reassigns local parameter sb, so buf remains \"hi!\".",
-    traceHeaders: ["Statement in alter", "str in main", "buf in main"],
+      "String is immutable and passed by reference value: s = s.trim() inside shift only updates local parameter s (text in main keeps its 4 spaces, length 8). s.toUpperCase(); without reassignment is discarded, so substring(1, 4).concat(substring(0, 1)) returns lowercase \"avaj\", and \"java\".equals(\"avaj\") is false.",
+    traceHeaders: ["Step", "Value", "Why"],
     traceRows: [
-      ["s = s + \"!\";", "\"hi\" (unchanged)", "\"hi\""],
-      ["sb.append(\"!\");", "\"hi\"", "\"hi!\" (mutated)"],
-      ["sb = new StringBuilder(\"reset\"); sb.append(\"?\");", "\"hi\"", "\"hi!\" (local sb repointed)"]
+      ["s = s.trim();", "\"java\"", "updates local s only; text stays \"  java  \" (len 8)"],
+      ["s.toUpperCase();", "discarded", "no assignment -> s stays \"java\""],
+      ["substring(1,4).concat(substring(0,1))", "\"ava\" + \"j\" = \"avaj\"", "returns \"avaj\" to res"],
+      ["text.trim().equals(res)", "\"java\".equals(\"avaj\")", "false -> prints 8 avaj false"]
     ]
   },
   {
