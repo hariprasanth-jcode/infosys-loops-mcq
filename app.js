@@ -46,6 +46,9 @@
     traceView: "jvm", // "jvm" | "table"
     playSpeed: 750,
     playTimerId: null,
+    boardOpen: false,
+    boardFullscreen: false,
+    codeAnnotating: false,
     flagged: loadFlags(),
     quizSubmitted: false,
     timerSeconds: 0,
@@ -59,6 +62,7 @@
     tabQCount: document.getElementById("tab-q-count"),
     btnTheme: document.getElementById("btn-theme"),
     iconTheme: document.getElementById("icon-theme"),
+    btnToggleBoard: document.getElementById("btn-toggle-board"),
     btnReset: document.getElementById("btn-reset"),
     quizTimer: document.getElementById("quiz-timer"),
     timerDisplay: document.getElementById("timer-display"),
@@ -87,6 +91,9 @@
     codeWrapper: document.querySelector(".code-wrapper"),
     mcqCount: document.getElementById("mcq-count"),
     btnFlag: document.getElementById("btn-flag"),
+    btnCodeAnnotate: document.getElementById("btn-code-annotate"),
+    btnCodeClear: document.getElementById("btn-code-clear"),
+    codeInkCanvas: document.getElementById("code-ink-canvas"),
     btnCopyCode: document.getElementById("btn-copy-code"),
     optionsList: document.getElementById("options-list"),
     btnPrev: document.getElementById("btn-prev"),
@@ -124,7 +131,20 @@
     btnStepNext: document.getElementById("btn-step-next"),
     btnStepAll: document.getElementById("btn-step-all"),
     selectSpeed: document.getElementById("select-speed"),
-    stepIndicator: document.getElementById("step-indicator")
+    stepIndicator: document.getElementById("step-indicator"),
+    boardPanel: document.getElementById("board-panel"),
+    boardQBadge: document.getElementById("board-q-badge"),
+    btnBoardPrev: document.getElementById("btn-board-prev"),
+    btnBoardNext: document.getElementById("btn-board-next"),
+    selectBoardPaper: document.getElementById("select-board-paper"),
+    btnBoardUndo: document.getElementById("btn-board-undo"),
+    btnBoardRedo: document.getElementById("btn-board-redo"),
+    btnBoardClear: document.getElementById("btn-board-clear"),
+    btnBoardSave: document.getElementById("btn-board-save"),
+    btnBoardExpand: document.getElementById("btn-board-expand"),
+    btnBoardClose: document.getElementById("btn-board-close"),
+    boardCanvasWrap: document.getElementById("board-canvas-wrap"),
+    boardCanvas: document.getElementById("board-canvas")
   };
 
   function escapeHtml(str) {
@@ -732,6 +752,7 @@
     if (showingDirectory) {
       el.scoreBanner.classList.add("hidden");
       el.tracePanel.classList.add("hidden");
+      el.boardPanel.classList.add("hidden");
       return;
     }
 
@@ -749,6 +770,7 @@
       el.optionsList.innerHTML = "";
       el.expPanel.classList.add("hidden");
       el.tracePanel.classList.add("hidden");
+      el.boardPanel.classList.add("hidden");
       el.btnPrev.disabled = true;
       el.btnNext.disabled = true;
       el.btnReveal.classList.add("hidden");
@@ -774,6 +796,28 @@
     el.qTopic.textContent = q.topicLabel;
     el.qFocus.textContent = q.focus;
     el.qPrompt.textContent = q.prompt;
+
+    // Sync Editor Board & Code Annotation Canvas with current question
+    el.boardPanel.classList.toggle("hidden", !state.boardOpen);
+    el.boardPanel.classList.toggle("board-fullscreen", state.boardOpen && state.boardFullscreen);
+    if (el.btnToggleBoard) {
+      el.btnToggleBoard.setAttribute("aria-pressed", String(state.boardOpen));
+    }
+    if (el.boardQBadge) {
+      el.boardQBadge.textContent = `Q${q.id}`;
+    }
+    if (el.btnBoardPrev) el.btnBoardPrev.disabled = state.currentIdx === 0;
+    if (el.btnBoardNext) el.btnBoardNext.disabled = state.currentIdx >= state.filtered.length - 1;
+    if (mainBoard) {
+      mainBoard.setQuestion(q.id);
+      if (state.boardOpen) {
+        requestAnimationFrame(() => mainBoard.resize());
+      }
+    }
+    if (codeBoard) {
+      codeBoard.setQuestion(q.id);
+      requestAnimationFrame(() => codeBoard.resize());
+    }
 
     const isFlagged = state.flagged.has(q.id);
     el.btnFlag.setAttribute("aria-pressed", String(isFlagged));
@@ -902,6 +946,38 @@
           ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
           : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
     }
+    if (typeof mainBoard !== "undefined" && mainBoard) mainBoard.redraw();
+  }
+
+  // Initialize Editor Board & Code Annotation Canvas controllers
+  const mainBoard =
+    typeof createBoardController === "function" && el.boardCanvas
+      ? createBoardController({
+          canvas: el.boardCanvas,
+          onStateChange: ({ canUndo, canRedo }) => {
+            if (el.btnBoardUndo) el.btnBoardUndo.disabled = !canUndo;
+            if (el.btnBoardRedo) el.btnBoardRedo.disabled = !canRedo;
+          }
+        })
+      : null;
+
+  const codeBoard =
+    typeof createBoardController === "function" && el.codeInkCanvas
+      ? createBoardController({
+          canvas: el.codeInkCanvas,
+          getTheme: () => "dark",
+          onStateChange: ({ count }) => {
+            if (el.btnCodeClear) {
+              el.btnCodeClear.classList.toggle("hidden", !state.codeAnnotating && count === 0);
+            }
+          }
+        })
+      : null;
+
+  if (codeBoard) {
+    codeBoard.setEnabled(false);
+    codeBoard.setColor("#fbbf24");
+    codeBoard.setSize(2.5);
   }
 
   function resetAll() {
@@ -914,6 +990,8 @@
     state.quizSubmitted = false;
     state.timerSeconds = 0;
     state.currentIdx = 0;
+    if (mainBoard) mainBoard.clearAllQuestions();
+    if (codeBoard) codeBoard.clearAllQuestions();
     render();
   }
 
@@ -1110,11 +1188,121 @@
     }, 1200);
   });
 
+  // Editor Board & Code Annotation Events
+  function toggleBoardOpen() {
+    if (state.activeTab === "questions") {
+      state.activeTab = "question";
+      updateNavTabs();
+    }
+    state.boardOpen = !state.boardOpen;
+    if (!state.boardOpen) {
+      state.boardFullscreen = false;
+    }
+    render();
+    if (state.boardOpen && !state.boardFullscreen) {
+      el.boardPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  if (el.btnToggleBoard) {
+    el.btnToggleBoard.addEventListener("click", toggleBoardOpen);
+  }
+  if (el.btnBoardClose) {
+    el.btnBoardClose.addEventListener("click", () => {
+      state.boardOpen = false;
+      state.boardFullscreen = false;
+      render();
+    });
+  }
+  if (el.btnBoardExpand) {
+    el.btnBoardExpand.addEventListener("click", () => {
+      state.boardFullscreen = !state.boardFullscreen;
+      el.btnBoardExpand.setAttribute("aria-pressed", String(state.boardFullscreen));
+      el.btnBoardExpand.textContent = state.boardFullscreen ? "Exit Full" : "Expand";
+      render();
+    });
+  }
+  if (el.btnBoardPrev) {
+    el.btnBoardPrev.addEventListener("click", () => el.btnPrev.click());
+  }
+  if (el.btnBoardNext) {
+    el.btnBoardNext.addEventListener("click", () => el.btnNext.click());
+  }
+  if (el.selectBoardPaper) {
+    el.selectBoardPaper.addEventListener("change", (e) => {
+      el.boardCanvasWrap.className = `board-canvas-wrap paper-${e.target.value}`;
+    });
+  }
+
+  if (el.boardPanel) {
+    el.boardPanel.querySelectorAll(".board-tool").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el.boardPanel.querySelectorAll(".board-tool").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (mainBoard) mainBoard.setTool(btn.dataset.tool);
+      });
+    });
+
+    el.boardPanel.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el.boardPanel.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (mainBoard) mainBoard.setColor(btn.dataset.color);
+      });
+    });
+
+    el.boardPanel.querySelectorAll(".board-size").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el.boardPanel.querySelectorAll(".board-size").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (mainBoard) mainBoard.setSize(btn.dataset.size);
+      });
+    });
+  }
+
+  if (el.btnBoardUndo) el.btnBoardUndo.addEventListener("click", () => mainBoard && mainBoard.undo());
+  if (el.btnBoardRedo) el.btnBoardRedo.addEventListener("click", () => mainBoard && mainBoard.redo());
+  if (el.btnBoardClear) el.btnBoardClear.addEventListener("click", () => mainBoard && mainBoard.clear());
+  if (el.btnBoardSave) {
+    el.btnBoardSave.addEventListener("click", () => {
+      const q = state.filtered[state.currentIdx];
+      if (mainBoard) mainBoard.exportPng(q ? `java-mcq-q${q.id}-board.png` : "java-mcq-board.png");
+    });
+  }
+
+  if (el.btnCodeAnnotate) {
+    el.btnCodeAnnotate.addEventListener("click", () => {
+      state.codeAnnotating = !state.codeAnnotating;
+      el.btnCodeAnnotate.setAttribute("aria-pressed", String(state.codeAnnotating));
+      el.btnCodeAnnotate.textContent = state.codeAnnotating ? "Done Drawing" : "Annotate";
+      el.codeInkCanvas.classList.toggle("annotating", state.codeAnnotating);
+      if (el.btnCodeClear) {
+        el.btnCodeClear.classList.toggle("hidden", !state.codeAnnotating);
+      }
+      if (codeBoard) {
+        codeBoard.setEnabled(state.codeAnnotating);
+        codeBoard.resize();
+      }
+    });
+  }
+  if (el.btnCodeClear) {
+    el.btnCodeClear.addEventListener("click", () => {
+      if (codeBoard) codeBoard.clear();
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (
       state.activeTab === "questions" ||
       ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)
     ) {
+      return;
+    }
+    if (e.key === "Escape" && state.boardFullscreen) {
+      state.boardFullscreen = false;
+      el.btnBoardExpand.setAttribute("aria-pressed", "false");
+      el.btnBoardExpand.textContent = "Expand";
+      render();
       return;
     }
     if (e.key === "ArrowLeft") {
@@ -1123,6 +1311,8 @@
       el.btnNext.click();
     } else if (e.key.toLowerCase() === "r" && state.mode === "discussion") {
       el.btnReveal.click();
+    } else if (e.key.toLowerCase() === "b") {
+      toggleBoardOpen();
     } else if (e.key.toLowerCase() === "s") {
       const q = state.filtered[state.currentIdx];
       if (q && (state.revealed[q.id] || (state.mode === "quiz" && state.quizSubmitted))) {

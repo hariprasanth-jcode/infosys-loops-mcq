@@ -3,7 +3,8 @@
 Interactive web application containing 70 MCQs (output prediction, find-the-missing-line, `switch`/fall-through, pen-and-paper 1D/2D array tracing, `static` methods, and hard-level `String` programs) across Basic, Intermediate, and Advanced levels for trainee discussions and internal evaluation.
 
 ## Features
-- **Animated JVM Internals**: Step-by-step & Play/Pause animation of JVM **Stack Area** (call frames & local variables), **Heap Memory** (1D/2D arrays & String objects with address references), active code line highlighting, and live `System.out` console output.
+- **Animated JVM Internals**: Step-by-step & Play/Pause animation of JVM **Method Area**, **Stack Area**, **Object Heap**, and **String Constant Pool (SCP)** with animated pointer arrows and live `System.out` output.
+- **iPad Editor Board & Code Annotator**: Apple Pencil / touch-ready whiteboard (`Pen`, `Highlight`, `Arrow`, `Box`, `Eraser`, `Dots`/`Grid`/`Ruled`/`Blank` paper, `Undo`/`Redo`, `Expand` fullscreen, `PNG` export) plus direct ink annotation over `Tester.java`, saved per question.
 - **Discussion Mode**: Clean split-pane workspace with interactive trace stepper, question flagging, and order/option shuffling.
 - **Evaluation Mode**: Timed self-test across custom or full 70-question sessions with level-wise score breakdown.
 - **Questions Tab**: Filterable directory view of all 70 questions.

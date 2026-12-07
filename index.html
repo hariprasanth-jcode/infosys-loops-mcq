@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java MCQ</title>
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <header class="topbar">
@@ -28,6 +28,12 @@
       </nav>
 
       <div class="header-actions">
+        <button id="btn-toggle-board" class="btn-outline btn-board-toggle" type="button" aria-pressed="false" title="Open iPad Editor Board (B)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>Board</span>
+        </button>
         <div id="quiz-timer" class="timer-pill hidden" aria-live="off">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
@@ -154,9 +160,16 @@
         <div class="code-wrapper">
           <div class="code-header">
             <span>Tester.java</span>
-            <button id="btn-copy-code" class="copy-btn" type="button">Copy</button>
+            <div class="code-actions">
+              <button id="btn-code-annotate" class="copy-btn" type="button" aria-pressed="false" title="Draw directly on code (iPad / Apple Pencil)">Annotate</button>
+              <button id="btn-code-clear" class="copy-btn hidden" type="button" title="Clear code annotations">Clear Ink</button>
+              <button id="btn-copy-code" class="copy-btn" type="button">Copy</button>
+            </div>
           </div>
-          <pre class="code-block"><code id="q-code"></code></pre>
+          <div id="code-body-wrap" class="code-body-wrap">
+            <pre class="code-block"><code id="q-code"></code></pre>
+            <canvas id="code-ink-canvas" class="code-ink-canvas" aria-label="Code Annotation Canvas"></canvas>
+          </div>
         </div>
       </div>
 
@@ -303,13 +316,72 @@
       </div>
     </section>
 
+    <!-- iPad / Apple Pencil Editor Board -->
+    <section id="board-panel" class="board-panel hidden" aria-label="Editor Whiteboard">
+      <div class="board-topbar">
+        <div class="board-title-group">
+          <span class="board-heading">Editor Board</span>
+          <span id="board-q-badge" class="tag tag-id">Q1</span>
+          <div class="board-q-nav">
+            <button id="btn-board-prev" class="btn-mini" type="button" title="Previous question">Prev</button>
+            <button id="btn-board-next" class="btn-mini" type="button" title="Next question">Next</button>
+          </div>
+        </div>
+
+        <div class="board-toolbar" role="toolbar" aria-label="Drawing Tools">
+          <div class="board-group" data-group="tools">
+            <button class="board-tool active" data-tool="pen" type="button">Pen</button>
+            <button class="board-tool" data-tool="highlighter" type="button">Highlight</button>
+            <button class="board-tool" data-tool="arrow" type="button">Arrow</button>
+            <button class="board-tool" data-tool="rect" type="button">Box</button>
+            <button class="board-tool" data-tool="eraser" type="button">Eraser</button>
+          </div>
+
+          <div class="board-group" data-group="colors">
+            <button class="swatch active" data-color="auto" title="Auto Ink" aria-label="Auto Ink"></button>
+            <button class="swatch" data-color="#2563eb" style="background:#2563eb" title="Blue" aria-label="Blue"></button>
+            <button class="swatch" data-color="#dc2626" style="background:#dc2626" title="Red" aria-label="Red"></button>
+            <button class="swatch" data-color="#16a34a" style="background:#16a34a" title="Green" aria-label="Green"></button>
+            <button class="swatch" data-color="#d97706" style="background:#d97706" title="Amber" aria-label="Amber"></button>
+          </div>
+
+          <div class="board-group" data-group="sizes">
+            <button class="board-size active" data-size="2.5" type="button">S</button>
+            <button class="board-size" data-size="4.5" type="button">M</button>
+            <button class="board-size" data-size="8" type="button">L</button>
+          </div>
+
+          <select id="select-board-paper" class="speed-select" aria-label="Board Background">
+            <option value="dots" selected>Dots</option>
+            <option value="grid">Grid</option>
+            <option value="ruled">Ruled</option>
+            <option value="blank">Blank</option>
+          </select>
+
+          <div class="board-group">
+            <button id="btn-board-undo" class="btn-mini" type="button" disabled>Undo</button>
+            <button id="btn-board-redo" class="btn-mini" type="button" disabled>Redo</button>
+            <button id="btn-board-clear" class="btn-mini" type="button">Clear</button>
+            <button id="btn-board-save" class="btn-mini" type="button" title="Download board as PNG">PNG</button>
+            <button id="btn-board-expand" class="btn-mini" type="button" aria-pressed="false">Expand</button>
+            <button id="btn-board-close" class="btn-mini" type="button" title="Close Board">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="board-canvas-wrap" class="board-canvas-wrap paper-dots">
+        <canvas id="board-canvas" class="board-canvas"></canvas>
+      </div>
+    </section>
+
     <footer class="shortcuts-hint">
-      <span>Shortcuts: <kbd>←</kbd> <kbd>→</kbd> Question · <kbd>1</kbd>–<kbd>4</kbd> Pick Option · <kbd>R</kbd> Reveal · <kbd>S</kbd> Step Trace · <kbd>F</kbd> Flag</span>
+      <span>Shortcuts: <kbd>←</kbd> <kbd>→</kbd> Question · <kbd>1</kbd>–<kbd>4</kbd> Pick Option · <kbd>R</kbd> Reveal · <kbd>S</kbd> Step Trace · <kbd>B</kbd> Board · <kbd>F</kbd> Flag</span>
     </footer>
   </main>
 
-  <script src="questions.js?v=17"></script>
-  <script src="jvm-traces.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="questions.js?v=18"></script>
+  <script src="jvm-traces.js?v=18"></script>
+  <script src="board.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
