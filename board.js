@@ -1,22 +1,27 @@
 /**
- * Lightweight vector canvas controller for iPad (Apple Pencil / touch) and mouse.
- * Stores strokes per question ID so drawings survive resize, rotation, and navigation.
+ * Dual-layer vector canvas controller optimized for iPad / Apple Pencil (120fps).
+ * - baseCanvas caches all committed strokes & pasted question blocks.
+ * - liveCanvas renders only the active in-progress stroke using coalesced pointer events.
  */
 function createBoardController(config) {
   const {
-    canvas,
+    canvas, // top live interaction canvas
+    baseCanvas, // optional bottom committed cache canvas
     onStateChange,
     getTheme = () => document.documentElement.getAttribute("data-theme") || "light"
   } = config;
 
-  const ctx = canvas.getContext("2d");
+  const liveCtx = canvas.getContext("2d");
+  const baseCtx = baseCanvas ? baseCanvas.getContext("2d") : liveCtx;
+  const hasDualLayer = Boolean(baseCanvas);
+
   const strokesByQ = {};
   const redoByQ = {};
 
   let currentQId = 1;
   let enabled = true;
   let tool = "pen"; // "pen" | "highlighter" | "arrow" | "rect" | "eraser"
-  let color = "auto"; // "auto" | hex
+  let color = "auto";
   let size = 3;
   let activeStroke = null;
   let activePointerId = null;
@@ -52,27 +57,140 @@ function createBoardController(config) {
   function resize() {
     const rect = canvas.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
     widthCss = rect.width;
     heightCss = rect.height;
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    redraw();
+
+    const pxW = Math.round(rect.width * dpr);
+    const pxH = Math.round(rect.height * dpr);
+    canvas.width = pxW;
+    canvas.height = pxH;
+    liveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (baseCanvas) {
+      baseCanvas.width = pxW;
+      baseCanvas.height = pxH;
+      baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    redrawBase();
+    redrawLive();
   }
 
-  function drawArrowHead(x1, y1, x2, y2, headLen) {
+  function wrapLines(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawQuestionStamp(ctx, st) {
+    const q = st.question;
+    if (!q) return;
+    const x = st.x || 16;
+    const y = st.y || 16;
+    const maxW = Math.min(500, Math.max(280, widthCss * 0.48));
+    const pad = 12;
+    const dark = getTheme() === "dark";
+
+    ctx.save();
+    // Measure height first
+    ctx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+    const promptLines = wrapLines(ctx, `Q${q.id} (${q.level}): ${q.prompt}`, maxW - pad * 2);
+
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const codeLines = q.code.split("\n");
+
+    ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+    const letters = ["A", "B", "C", "D"];
+    const optLines = q.options.map((o, i) => `${letters[i]}) ${o}`);
+
+    const promptH = promptLines.length * 18;
+    const codeH = codeLines.length * 16 + 14;
+    const optH = optLines.length * 17;
+    const boxH = pad * 2 + promptH + 8 + codeH + 8 + optH;
+
+    // Store bounding box for hit-erasing
+    st.bounds = { x, y, w: maxW, h: boxH };
+
+    // Card background
+    ctx.fillStyle = dark ? "rgba(22, 27, 34, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    ctx.strokeStyle = dark ? "#30363d" : "#c4cdd5";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.roundRect(x, y, maxW, boxH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Prompt text
+    let curY = y + pad + 13;
+    ctx.fillStyle = dark ? "#e6edf3" : "#161b22";
+    ctx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+    for (const pl of promptLines) {
+      ctx.fillText(pl, x + pad, curY);
+      curY += 18;
+    }
+
+    // Code block box
+    curY += 2;
+    ctx.fillStyle = "#0d1117";
+    ctx.beginPath();
+    ctx.roundRect(x + pad, curY, maxW - pad * 2, codeH, 5);
+    ctx.fill();
+
+    ctx.fillStyle = "#e6edf3";
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+    let codeY = curY + 17;
+    for (let i = 0; i < codeLines.length; i++) {
+      const ln = `${String(i + 1).padStart(2, " ")}  ${codeLines[i]}`;
+      ctx.fillText(ln, x + pad + 8, codeY, maxW - pad * 2 - 16);
+      codeY += 16;
+    }
+
+    // Options
+    curY += codeH + 16;
+    ctx.fillStyle = dark ? "#c9d1d9" : "#24292f";
+    ctx.font = "500 12px -apple-system, BlinkMacSystemFont, sans-serif";
+    for (const ol of optLines) {
+      ctx.fillText(ol, x + pad, curY, maxW - pad * 2);
+      curY += 17;
+    }
+    ctx.restore();
+  }
+
+  function drawArrowHead(ctx, x1, y1, x2, y2, headLen) {
     const angle = Math.atan2(y2 - y1, x2 - x1);
     ctx.beginPath();
     ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(
+      x2 - headLen * Math.cos(angle - Math.PI / 6),
+      y2 - headLen * Math.sin(angle - Math.PI / 6)
+    );
     ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.lineTo(
+      x2 - headLen * Math.cos(angle + Math.PI / 6),
+      y2 - headLen * Math.sin(angle + Math.PI / 6)
+    );
     ctx.stroke();
   }
 
-  function drawStroke(st) {
-    if (!st || !st.points || st.points.length === 0) return;
+  function drawStroke(ctx, st) {
+    if (!st) return;
+    if (st.tool === "question-stamp") {
+      drawQuestionStamp(ctx, st);
+      return;
+    }
+    if (!st.points || st.points.length === 0) return;
+
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -97,7 +215,7 @@ function createBoardController(config) {
       ctx.moveTo(start.x, start.y);
       ctx.lineTo(end.x, end.y);
       ctx.stroke();
-      drawArrowHead(start.x, start.y, end.x, end.y, Math.max(10, st.size * 4));
+      drawArrowHead(ctx, start.x, start.y, end.x, end.y, Math.max(10, st.size * 4));
       ctx.restore();
       return;
     }
@@ -131,14 +249,25 @@ function createBoardController(config) {
     ctx.restore();
   }
 
-  function redraw() {
-    ctx.clearRect(0, 0, widthCss, heightCss);
+  function redrawBase() {
+    baseCtx.clearRect(0, 0, widthCss, heightCss);
     const list = getStrokes();
     for (const st of list) {
-      drawStroke(st);
+      drawStroke(baseCtx, st);
     }
+    if (!hasDualLayer && activeStroke) {
+      drawStroke(baseCtx, activeStroke);
+    }
+  }
+
+  function redrawLive() {
+    if (!hasDualLayer) {
+      redrawBase();
+      return;
+    }
+    liveCtx.clearRect(0, 0, widthCss, heightCss);
     if (activeStroke) {
-      drawStroke(activeStroke);
+      drawStroke(liveCtx, activeStroke);
     }
   }
 
@@ -162,7 +291,16 @@ function createBoardController(config) {
     let removed = false;
     for (let i = list.length - 1; i >= 0; i--) {
       const st = list[i];
-      const pts = st.points;
+      if (st.tool === "question-stamp" && st.bounds) {
+        const b = st.bounds;
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+          list.splice(i, 1);
+          removed = true;
+        }
+        continue;
+      }
+
+      const pts = st.points || [];
       let hit = false;
       if (st.tool === "rect" && pts.length >= 2) {
         const minX = Math.min(pts[0].x, pts[pts.length - 1].x);
@@ -178,7 +316,16 @@ function createBoardController(config) {
           hit = true;
         }
       } else if (st.tool === "arrow" && pts.length >= 2) {
-        if (distToSegmentSq(x, y, pts[0].x, pts[0].y, pts[pts.length - 1].x, pts[pts.length - 1].y) <= thresholdSq) {
+        if (
+          distToSegmentSq(
+            x,
+            y,
+            pts[0].x,
+            pts[0].y,
+            pts[pts.length - 1].x,
+            pts[pts.length - 1].y
+          ) <= thresholdSq
+        ) {
           hit = true;
         }
       } else {
@@ -187,7 +334,11 @@ function createBoardController(config) {
             hit = true;
             break;
           }
-          if (j > 0 && distToSegmentSq(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <= thresholdSq) {
+          if (
+            j > 0 &&
+            distToSegmentSq(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <=
+              thresholdSq
+          ) {
             hit = true;
             break;
           }
@@ -199,19 +350,29 @@ function createBoardController(config) {
       }
     }
     if (removed) {
-      redraw();
+      redrawBase();
       notify();
     }
   }
 
-  function getPoint(e) {
-    const rect = canvas.getBoundingClientRect();
+  function extractPoint(ev, rect) {
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      p: e.pressure && e.pressure > 0 ? e.pressure : 0.5
+      x: ev.clientX - rect.left,
+      y: ev.clientY - rect.top,
+      p: ev.pressure && ev.pressure > 0 ? ev.pressure : 0.5
     };
   }
+
+  // Prevent iPadOS Safari touch scroll/zoom bounce inside drawing canvas
+  ["touchstart", "touchmove"].forEach((evtName) => {
+    canvas.addEventListener(
+      evtName,
+      (e) => {
+        if (enabled) e.preventDefault();
+      },
+      { passive: false }
+    );
+  });
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!enabled) return;
@@ -226,7 +387,8 @@ function createBoardController(config) {
       }
     }
 
-    const pt = getPoint(e);
+    const rect = canvas.getBoundingClientRect();
+    const pt = extractPoint(e, rect);
     if (tool === "eraser") {
       eraseNear(pt.x, pt.y);
       return;
@@ -239,29 +401,42 @@ function createBoardController(config) {
       size: Math.max(1.5, size * pressureBoost),
       points: [pt]
     };
-    redraw();
+    redrawLive();
   });
 
   canvas.addEventListener("pointermove", (e) => {
     if (!enabled || activePointerId !== e.pointerId) return;
     e.preventDefault();
-    const pt = getPoint(e);
+
+    const rect = canvas.getBoundingClientRect();
+    const events =
+      typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
+    const batch = events.length > 0 ? events : [e];
 
     if (tool === "eraser") {
+      const lastEv = batch[batch.length - 1];
+      const pt = extractPoint(lastEv, rect);
       eraseNear(pt.x, pt.y);
       return;
     }
 
     if (!activeStroke) return;
     if (activeStroke.tool === "arrow" || activeStroke.tool === "rect") {
+      const pt = extractPoint(batch[batch.length - 1], rect);
       activeStroke.points = [activeStroke.points[0], pt];
     } else {
-      const prev = activeStroke.points[activeStroke.points.length - 1];
-      if (pointDistSq(prev.x, prev.y, pt.x, pt.y) >= 2.25) {
-        activeStroke.points.push(pt);
+      for (const cev of batch) {
+        const pt = extractPoint(cev, rect);
+        const prev = activeStroke.points[activeStroke.points.length - 1];
+        if (pointDistSq(prev.x, prev.y, pt.x, pt.y) >= 1.5) {
+          // Gentle smoothing with previous point for buttery curves
+          const sx = prev.x * 0.25 + pt.x * 0.75;
+          const sy = prev.y * 0.25 + pt.y * 0.75;
+          activeStroke.points.push({ x: sx, y: sy, p: pt.p });
+        }
       }
     }
-    redraw();
+    redrawLive();
   });
 
   function finishPointer(e) {
@@ -270,8 +445,11 @@ function createBoardController(config) {
     if (activeStroke) {
       getStrokes().push(activeStroke);
       redoByQ[currentQId] = [];
+      if (hasDualLayer) {
+        drawStroke(baseCtx, activeStroke);
+      }
       activeStroke = null;
-      redraw();
+      redrawLive();
       notify();
     }
   }
@@ -289,7 +467,25 @@ function createBoardController(config) {
     setQuestion(qId) {
       currentQId = qId;
       activeStroke = null;
-      redraw();
+      redrawBase();
+      redrawLive();
+      notify();
+    },
+    stampQuestion(q) {
+      if (!q) return;
+      const list = getStrokes();
+      // Remove any existing stamp for this question so re-pasting updates cleanly
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].tool === "question-stamp") list.splice(i, 1);
+      }
+      list.unshift({
+        tool: "question-stamp",
+        question: q,
+        x: 16,
+        y: 16
+      });
+      redoByQ[currentQId] = [];
+      redrawBase();
       notify();
     },
     setEnabled(val) {
@@ -309,28 +505,30 @@ function createBoardController(config) {
       const list = getStrokes();
       if (list.length === 0) return;
       getRedo().push(list.pop());
-      redraw();
+      redrawBase();
       notify();
     },
     redo() {
       const rList = getRedo();
       if (rList.length === 0) return;
       getStrokes().push(rList.pop());
-      redraw();
+      redrawBase();
       notify();
     },
     clear() {
       strokesByQ[currentQId] = [];
       redoByQ[currentQId] = [];
       activeStroke = null;
-      redraw();
+      redrawBase();
+      redrawLive();
       notify();
     },
     clearAllQuestions() {
       Object.keys(strokesByQ).forEach((k) => delete strokesByQ[k]);
       Object.keys(redoByQ).forEach((k) => delete redoByQ[k]);
       activeStroke = null;
-      redraw();
+      redrawBase();
+      redrawLive();
       notify();
     },
     exportPng(filename) {
@@ -340,6 +538,7 @@ function createBoardController(config) {
       const eCtx = exportCanvas.getContext("2d");
       eCtx.fillStyle = getTheme() === "dark" ? "#161b22" : "#ffffff";
       eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      if (baseCanvas) eCtx.drawImage(baseCanvas, 0, 0);
       eCtx.drawImage(canvas, 0, 0);
       const link = document.createElement("a");
       link.download = filename || `java-mcq-q${currentQId}-board.png`;
@@ -347,6 +546,9 @@ function createBoardController(config) {
       link.click();
     },
     resize,
-    redraw
+    redraw() {
+      redrawBase();
+      redrawLive();
+    }
   };
 }

@@ -48,6 +48,7 @@
     playTimerId: null,
     boardOpen: false,
     boardFullscreen: false,
+    boardSplit: true,
     codeAnnotating: false,
     flagged: loadFlags(),
     quizSubmitted: false,
@@ -137,13 +138,23 @@
     btnBoardPrev: document.getElementById("btn-board-prev"),
     btnBoardNext: document.getElementById("btn-board-next"),
     selectBoardPaper: document.getElementById("select-board-paper"),
+    btnBoardPasteQ: document.getElementById("btn-board-paste-q"),
+    btnBoardSplit: document.getElementById("btn-board-split"),
     btnBoardUndo: document.getElementById("btn-board-undo"),
     btnBoardRedo: document.getElementById("btn-board-redo"),
     btnBoardClear: document.getElementById("btn-board-clear"),
     btnBoardSave: document.getElementById("btn-board-save"),
     btnBoardExpand: document.getElementById("btn-board-expand"),
     btnBoardClose: document.getElementById("btn-board-close"),
+    boardBody: document.getElementById("board-body"),
+    boardRefPane: document.getElementById("board-ref-pane"),
+    boardRefTitle: document.getElementById("board-ref-title"),
+    boardRefPrompt: document.getElementById("board-ref-prompt"),
+    boardRefCode: document.getElementById("board-ref-code"),
+    boardRefOpts: document.getElementById("board-ref-opts"),
+    btnBoardCopyQ: document.getElementById("btn-board-copy-q"),
     boardCanvasWrap: document.getElementById("board-canvas-wrap"),
+    boardCanvasBase: document.getElementById("board-canvas-base"),
     boardCanvas: document.getElementById("board-canvas")
   };
 
@@ -800,6 +811,24 @@
     // Sync Editor Board & Code Annotation Canvas with current question
     el.boardPanel.classList.toggle("hidden", !state.boardOpen);
     el.boardPanel.classList.toggle("board-fullscreen", state.boardOpen && state.boardFullscreen);
+    if (el.boardBody && el.boardRefPane && el.btnBoardSplit) {
+      el.boardBody.classList.toggle("no-split", !state.boardSplit);
+      el.boardRefPane.classList.toggle("hidden", !state.boardSplit);
+      el.btnBoardSplit.setAttribute("aria-pressed", String(state.boardSplit));
+    }
+    if (el.boardRefTitle) el.boardRefTitle.textContent = `Q${q.id} · ${q.level} · ${q.topicLabel}`;
+    if (el.boardRefPrompt) el.boardRefPrompt.textContent = q.prompt;
+    if (el.boardRefCode) {
+      el.boardRefCode.innerHTML = q.code
+        .split("\n")
+        .map((line, idx) => `<span class="code-line"><span class="line-num">${String(idx + 1).padStart(2, " ")}</span>${highlightJavaLine(line)}</span>`)
+        .join("");
+    }
+    if (el.boardRefOpts) {
+      el.boardRefOpts.innerHTML = order
+        .map((origIdx, dIdx) => `<div class="board-ref-opt"><strong>${LETTERS[dIdx]})</strong> ${escapeHtml(q.options[origIdx])}</div>`)
+        .join("");
+    }
     if (el.btnToggleBoard) {
       el.btnToggleBoard.setAttribute("aria-pressed", String(state.boardOpen));
     }
@@ -954,6 +983,7 @@
     typeof createBoardController === "function" && el.boardCanvas
       ? createBoardController({
           canvas: el.boardCanvas,
+          baseCanvas: el.boardCanvasBase,
           onStateChange: ({ canUndo, canRedo }) => {
             if (el.btnBoardUndo) el.btnBoardUndo.disabled = !canUndo;
             if (el.btnBoardRedo) el.btnBoardRedo.disabled = !canRedo;
@@ -1260,6 +1290,41 @@
     });
   }
 
+  if (el.btnBoardPasteQ) {
+    el.btnBoardPasteQ.addEventListener("click", () => {
+      const q = state.filtered[state.currentIdx];
+      if (!q || !mainBoard) return;
+      const order = getOptionOrder(q);
+      const orderedOptions = order.map((origIdx) => q.options[origIdx]);
+      mainBoard.stampQuestion({
+        id: q.id,
+        level: q.level,
+        prompt: q.prompt,
+        code: q.code,
+        options: orderedOptions
+      });
+    });
+  }
+  if (el.btnBoardSplit) {
+    el.btnBoardSplit.addEventListener("click", () => {
+      state.boardSplit = !state.boardSplit;
+      render();
+    });
+  }
+  if (el.btnBoardCopyQ) {
+    el.btnBoardCopyQ.addEventListener("click", async () => {
+      const q = state.filtered[state.currentIdx];
+      if (!q || !navigator.clipboard) return;
+      const order = getOptionOrder(q);
+      const optsTxt = order.map((origIdx, dIdx) => `${LETTERS[dIdx]}) ${q.options[origIdx]}`).join("\n");
+      const fullTxt = `Q${q.id} (${q.level}): ${q.prompt}\n\n${q.code}\n\n${optsTxt}`;
+      await navigator.clipboard.writeText(fullTxt);
+      el.btnBoardCopyQ.textContent = "Copied";
+      setTimeout(() => {
+        el.btnBoardCopyQ.textContent = "Copy Q";
+      }, 1200);
+    });
+  }
   if (el.btnBoardUndo) el.btnBoardUndo.addEventListener("click", () => mainBoard && mainBoard.undo());
   if (el.btnBoardRedo) el.btnBoardRedo.addEventListener("click", () => mainBoard && mainBoard.redo());
   if (el.btnBoardClear) el.btnBoardClear.addEventListener("click", () => mainBoard && mainBoard.clear());
