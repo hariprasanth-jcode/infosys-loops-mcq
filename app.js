@@ -177,11 +177,11 @@
       return `__TOK_${tokens.length - 1}__`;
     });
     out = out.replace(
-      /\b(import|public|class|static|final|void|for|while|do|if|else|switch|case|default|break|continue|new|return|true|false)\b/g,
+      /\b(import|public|class|static|final|void|for|while|do|if|else|switch|case|default|break|continue|new|return|true|false|instanceof)\b/g,
       '<span class="tok-kw">$1</span>'
     );
     out = out.replace(
-      /\b(int|double|char|boolean|Integer|String|StringBuilder|Character|ArrayList|LinkedList|ArrayDeque|HashSet|HashMap|Collections|Iterator|Map|Entry|List|Set|Tester|Math|length|System|out|println|print)\b/g,
+      /\b(int|double|char|boolean|Integer|Object|String|StringBuilder|Character|ArrayList|LinkedList|ArrayDeque|HashSet|HashMap|Collections|ListIterator|Iterator|Map|Entry|List|Set|Employee|ConcurrentModificationException|IllegalStateException|NullPointerException|Tester|Math|length|System|out|println|print)\b/g,
       '<span class="tok-type">$1</span>'
     );
     out = out.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
@@ -693,7 +693,12 @@
     el.jvmEventBadge.textContent = eventText;
 
     const outText = step.out ? step.out.replace(/\n$/, "") : "";
-    const infNote = trace.truncated && stepNum === totalSteps ? "  [∞ infinite loop]" : "";
+    const infNote =
+      trace.truncated && stepNum === totalSteps
+        ? q.topic === "collections"
+          ? "  [trace capped after 45 steps]"
+          : "  [∞ infinite loop]"
+        : "";
     el.jvmConsoleOut.textContent = (outText || "—") + infNote;
 
     requestAnimationFrame(drawJvmArrows);

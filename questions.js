@@ -4782,5 +4782,2264 @@ const QUESTIONS = [
         "{20, 5, 15} -> false, sum=40"
       ]
     ]
+  },
+  {
+    "id": 101,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Nested Loops",
+    "focus": "Nested index loops (j = i) summing first values when pair sum % 4 == 0",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb01 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        for (int i = 1; i <= 4; i++) a.add(i * 2);\n\n        int total = 0;\n        for (int i = 0; i < a.size(); i++) {\n            for (int j = i; j < a.size(); j++) {\n                if ((a.get(i) + a.get(j)) % 4 == 0)\n                    total += a.get(i);\n            }\n        }\n        System.out.println(total);\n        System.out.println(a.size());\n    }\n}",
+    "options": [
+      "26 and 4",
+      "20 and 4",
+      "22 and 4",
+      "24 and 4"
+    ],
+    "correctIndex": 0,
+    "explanation": "List a is [2, 4, 6, 8]. Matching index pairs with j >= i and (a[i]+a[j]) % 4 == 0 are (2,2), (2,6), (4,4), (4,8), (6,6), and (8,8). Adding their first elements yields 2 + 2 + 4 + 4 + 6 + 8 = 26, and size stays 4. Time complexity: O(n²) because ArrayList.get(index) is O(1); extra space is O(1).",
+    "traceHeaders": [
+      "i (a[i])",
+      "Matching j (a[j]) with sum % 4 == 0",
+      "Added",
+      "total"
+    ],
+    "traceRows": [
+      [
+        "0 (2)",
+        "j=0 (2+2=4), j=2 (2+6=8)",
+        "+2 + 2",
+        "4"
+      ],
+      [
+        "1 (4)",
+        "j=1 (4+4=8), j=3 (4+8=12)",
+        "+4 + 4",
+        "12"
+      ],
+      [
+        "2 (6)",
+        "j=2 (6+6=12)",
+        "+6",
+        "18"
+      ],
+      [
+        "3 (8)",
+        "j=3 (8+8=16)",
+        "+8",
+        "26 (size=4)"
+      ]
+    ]
+  },
+  {
+    "id": 102,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Indexed Loops",
+    "focus": "Triangular nested traversal & O(n³) LinkedList.get(index) complexity",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb02 {\n    public static void main(String[] args) {\n        LinkedList<Integer> q = new LinkedList<>();\n        q.add(3); q.add(6); q.add(9); q.add(12);\n\n        int count = 0;\n        for (int i = 0; i < q.size(); i++) {\n            for (int j = 0; j <= i; j++) {\n                if ((q.get(i) - q.get(j)) % 3 == 0)\n                    count++;\n            }\n        }\n        System.out.println(count);\n    }\n}",
+    "options": [
+      "6",
+      "10",
+      "16",
+      "4"
+    ],
+    "correctIndex": 1,
+    "explanation": "Every element (3, 6, 9, 12) is a multiple of 3, so every pair difference is also divisible by 3. For i = 0..3 with j <= i, matches per row are 1 + 2 + 3 + 4 = 10. Time complexity: O(n³) worst case because there are O(n²) pairs and LinkedList.get(index) is O(n).",
+    "traceHeaders": [
+      "i",
+      "q.get(i)",
+      "Valid j range (0..i)",
+      "Matches added",
+      "count"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "3",
+        "j = 0",
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "6",
+        "j = 0, 1",
+        "2",
+        "3"
+      ],
+      [
+        "2",
+        "9",
+        "j = 0, 1, 2",
+        "3",
+        "6"
+      ],
+      [
+        "3",
+        "12",
+        "j = 0..3",
+        "4",
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": 103,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Nested Loops",
+    "focus": "Nested enhanced-for loops over ArrayDeque & non-destructive peekFirst()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb03 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.add(2); d.add(4); d.add(6); d.add(8);\n\n        int result = 0;\n        for (int x : d) {\n            for (int y : d) {\n                if (x < y) result += y / 2;\n            }\n        }\n        System.out.println(result);\n        System.out.println(d.peekFirst());\n    }\n}",
+    "options": [
+      "18 and 2",
+      "20 and 4",
+      "20 and 2",
+      "24 and 2"
+    ],
+    "correctIndex": 2,
+    "explanation": "Counting pairs with x < y: y=4 (1 pair: x=2 -> +2), y=6 (2 pairs: x=2,4 -> +3+3=6), y=8 (3 pairs: x=2,4,6 -> +4+4+4=12). Total = 2 + 6 + 12 = 20. peekFirst() inspects 2 without removing it. Time complexity: O(n²); extra space O(1).",
+    "traceHeaders": [
+      "x",
+      "y values where x < y",
+      "Added (y / 2)",
+      "result"
+    ],
+    "traceRows": [
+      [
+        "2",
+        "4, 6, 8",
+        "2 + 3 + 4 = 9",
+        "9"
+      ],
+      [
+        "4",
+        "6, 8",
+        "3 + 4 = 7",
+        "16"
+      ],
+      [
+        "6",
+        "8",
+        "4",
+        "20"
+      ],
+      [
+        "8",
+        "none",
+        "0 (peekFirst=2)",
+        "20 and 2"
+      ]
+    ]
+  },
+  {
+    "id": 104,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashSet · Pair Counting",
+    "focus": "Duplicate ignoring in HashSet & order-independent ordered pair count",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb04 {\n    public static void main(String[] args) {\n        HashSet<Integer> s = new HashSet<>();\n        s.add(2); s.add(4); s.add(6); s.add(8); s.add(4);\n\n        int pairs = 0;\n        for (int x : s) {\n            for (int y : s) {\n                if (x + y == 10) pairs++;\n            }\n        }\n        System.out.println(s.size());\n        System.out.println(pairs);\n    }\n}",
+    "options": [
+      "4 and 2",
+      "5 and 4",
+      "4 and 6",
+      "4 and 4"
+    ],
+    "correctIndex": 3,
+    "explanation": "Duplicate 4 is ignored, leaving 4 elements {2, 4, 6, 8}. Across both loops, ordered pairs (x, y) summing to 10 are (2,8), (4,6), (6,4), and (8,2) -> 4 pairs. Time complexity: O(n²) average; extra space O(1).",
+    "traceHeaders": [
+      "Set elements",
+      "Ordered pairs summing to 10",
+      "size & pairs"
+    ],
+    "traceRows": [
+      [
+        "{2, 4, 6, 8}",
+        "(2,8), (4,6), (6,4), (8,2)",
+        "4 and 4"
+      ]
+    ]
+  },
+  {
+    "id": 105,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · EntrySet Pairs",
+    "focus": "Nested entrySet() loops counting value pairs summing to 6",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb05 {\n    public static void main(String[] args) {\n        HashMap<Integer, Integer> m = new HashMap<>();\n        m.put(1, 2); m.put(2, 3); m.put(3, 4);\n\n        int hits = 0;\n        for (Map.Entry<Integer, Integer> e1 : m.entrySet()) {\n            for (Map.Entry<Integer, Integer> e2 : m.entrySet()) {\n                if (e1.getValue() + e2.getValue() == 6)\n                    hits++;\n            }\n        }\n        System.out.println(m.size());\n        System.out.println(hits);\n    }\n}",
+    "options": [
+      "3 and 1",
+      "3 and 3",
+      "2 and 3",
+      "3 and 4"
+    ],
+    "correctIndex": 1,
+    "explanation": "The 3 map entries have values 2, 3, and 4. Ordered pairs (v1, v2) with v1 + v2 == 6 are (2,4), (3,3), and (4,2), so hits = 3 and m.size() = 3. Time complexity: O(n²) average.",
+    "traceHeaders": [
+      "e1.getValue()",
+      "Matching e2.getValue()",
+      "hits"
+    ],
+    "traceRows": [
+      [
+        "2 (key 1)",
+        "4 (key 3)",
+        "1"
+      ],
+      [
+        "3 (key 2)",
+        "3 (key 2)",
+        "2"
+      ],
+      [
+        "4 (key 3)",
+        "2 (key 1)",
+        "3 (size=3)"
+      ]
+    ]
+  },
+  {
+    "id": 106,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Shift Loop",
+    "focus": "Removing index 1 and appending inside loop (shifting cost analysis)",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb06 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(5); a.add(10); a.add(15); a.add(20);\n\n        for (int i = 0; i < 2; i++) {\n            int v = a.remove(1);\n            a.add(v + i);\n        }\n        System.out.println(a);\n    }\n}",
+    "options": [
+      "[5, 15, 10, 16]",
+      "[5, 20, 10, 15]",
+      "[5, 20, 10, 16]",
+      "[5, 10, 20, 16]"
+    ],
+    "correctIndex": 2,
+    "explanation": "Pass i=0 removes index 1 (v=10) -> [5, 15, 20] and appends 10+0=10 -> [5, 15, 20, 10]. Pass i=1 removes index 1 (v=15) -> [5, 20, 10] and appends 15+1=16 -> [5, 20, 10, 16]. Time complexity: each remove(1) shifts O(n) elements; repeating n times is O(n²).",
+    "traceHeaders": [
+      "i",
+      "v = a.remove(1)",
+      "a.add(v + i)",
+      "ArrayList a"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "10",
+        "add(10)",
+        "[5, 15, 20, 10]"
+      ],
+      [
+        "1",
+        "15",
+        "add(16)",
+        "[5, 20, 10, 16]"
+      ]
+    ]
+  },
+  {
+    "id": 107,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Iterator Loops",
+    "focus": "Enhanced-for (iterator) nested traversal avoids LinkedList O(n³) pitfall",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb07 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(1); l.add(2); l.add(3); l.add(4);\n\n        int sum = 0;\n        for (Integer x : l) {\n            for (Integer y : l) {\n                if (x < y) sum += x;\n            }\n        }\n        System.out.println(sum);\n    }\n}",
+    "options": [
+      "12",
+      "14",
+      "16",
+      "10"
+    ],
+    "correctIndex": 3,
+    "explanation": "x=1 has 3 larger items (2,3,4 -> +3), x=2 has 2 larger items (3,4 -> +4), x=3 has 1 larger item (4 -> +3). Sum = 3 + 4 + 3 = 10. Time complexity: enhanced-for uses iterators (O(n) per pass), so nested loops take O(n²), not O(n³).",
+    "traceHeaders": [
+      "x",
+      "Larger y count",
+      "Contribution",
+      "sum"
+    ],
+    "traceRows": [
+      [
+        "1",
+        "3 (2, 3, 4)",
+        "1 × 3 = 3",
+        "3"
+      ],
+      [
+        "2",
+        "2 (3, 4)",
+        "2 × 2 = 4",
+        "7"
+      ],
+      [
+        "3",
+        "1 (4)",
+        "3 × 1 = 3",
+        "10"
+      ],
+      [
+        "4",
+        "0",
+        "0",
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": 108,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Rotate & Scale",
+    "focus": "Rotating front elements via pollFirst() and offerLast(first * 10)",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb08 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        for (int i = 1; i <= 5; i++) d.offer(i);\n\n        for (int i = 0; i < 2; i++) {\n            int first = d.pollFirst();\n            d.offerLast(first * 10);\n        }\n        int value = d.peekFirst();\n        System.out.println(d);\n        System.out.println(value);\n    }\n}",
+    "options": [
+      "[3, 4, 5, 10, 20] and 3",
+      "[3, 4, 5, 20, 10] and 3",
+      "[5, 4, 3, 10, 20] and 5",
+      "[3, 4, 5, 10, 20] and 5"
+    ],
+    "correctIndex": 0,
+    "explanation": "Deque starts as [1, 2, 3, 4, 5]. Pass 0 removes 1 and appends 10 -> [2, 3, 4, 5, 10]. Pass 1 removes 2 and appends 20 -> [3, 4, 5, 10, 20]. peekFirst() returns 3. Time complexity: O(1) per deque end operation; O(n) overall for filling n items.",
+    "traceHeaders": [
+      "i",
+      "pollFirst()",
+      "offerLast(first*10)",
+      "ArrayDeque d"
+    ],
+    "traceRows": [
+      [
+        "init",
+        "—",
+        "—",
+        "[1, 2, 3, 4, 5]"
+      ],
+      [
+        "0",
+        "1",
+        "10",
+        "[2, 3, 4, 5, 10]"
+      ],
+      [
+        "1",
+        "2",
+        "20",
+        "[3, 4, 5, 10, 20], peekFirst=3"
+      ]
+    ]
+  },
+  {
+    "id": 109,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashSet · Lookup Pairs",
+    "focus": "O(1) HashSet.contains(i + j) inside nested 4×4 loop",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb09 {\n    public static void main(String[] args) {\n        HashSet<Integer> s = new HashSet<>();\n        s.add(1); s.add(2); s.add(3); s.add(4);\n\n        int c = 0;\n        for (int i = 1; i <= 4; i++) {\n            for (int j = 1; j <= 4; j++) {\n                if (s.contains(i + j)) c++;\n            }\n        }\n        System.out.println(c);\n    }\n}",
+    "options": [
+      "8",
+      "10",
+      "6",
+      "12"
+    ],
+    "correctIndex": 2,
+    "explanation": "With i, j in 1..4, sums i + j in s = {1, 2, 3, 4} are 2 (1+1 -> 1 pair), 3 (1+2, 2+1 -> 2 pairs), and 4 (1+3, 2+2, 3+1 -> 3 pairs). Total c = 1 + 2 + 3 = 6. Time complexity: O(n²) average since HashSet.contains is O(1) average.",
+    "traceHeaders": [
+      "i",
+      "j values where i+j <= 4",
+      "Matches added",
+      "c"
+    ],
+    "traceRows": [
+      [
+        "1",
+        "1, 2, 3",
+        "3",
+        "3"
+      ],
+      [
+        "2",
+        "1, 2",
+        "2",
+        "5"
+      ],
+      [
+        "3",
+        "1",
+        "1",
+        "6"
+      ],
+      [
+        "4",
+        "none",
+        "0",
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": 110,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · Triangular Loop",
+    "focus": "Triangular nested loop (j = i..size) summing HashMap values",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb10 {\n    public static void main(String[] args) {\n        HashMap<Integer, Integer> m = new HashMap<>();\n        m.put(1, 3); m.put(2, 5); m.put(3, 7); m.put(4, 9);\n\n        int total = 0;\n        for (int i = 1; i <= m.size(); i++) {\n            for (int j = i; j <= m.size(); j++) {\n                total += m.get(i) + m.get(j);\n            }\n        }\n        System.out.println(total);\n    }\n}",
+    "options": [
+      "72",
+      "96",
+      "108",
+      "120"
+    ],
+    "correctIndex": 3,
+    "explanation": "Each of the 10 pairs (i <= j) adds m.get(i) + m.get(j): row i=1 adds 6+8+10+12=36; i=2 adds 10+12+14=36; i=3 adds 14+16=30; i=4 adds 18. Total = 36 + 36 + 30 + 18 = 120. Time complexity: n(n+1)/2 iterations × O(1) get = O(n²) average.",
+    "traceHeaders": [
+      "i (m[i])",
+      "j range",
+      "Pair sums added",
+      "total"
+    ],
+    "traceRows": [
+      [
+        "1 (3)",
+        "1..4",
+        "6 + 8 + 10 + 12 = 36",
+        "36"
+      ],
+      [
+        "2 (5)",
+        "2..4",
+        "10 + 12 + 14 = 36",
+        "72"
+      ],
+      [
+        "3 (7)",
+        "3..4",
+        "14 + 16 = 30",
+        "102"
+      ],
+      [
+        "4 (9)",
+        "4..4",
+        "18",
+        "120"
+      ]
+    ]
+  },
+  {
+    "id": 111,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Equal Pairs",
+    "focus": "Counting equal index pairs (i < j) with a.get(i).equals(a.get(j))",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb11 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(2); a.add(2); a.add(3); a.add(4); a.add(4);\n\n        int duplicates = 0;\n        for (int i = 0; i < a.size(); i++) {\n            for (int j = i + 1; j < a.size(); j++) {\n                if (a.get(i).equals(a.get(j))) duplicates++;\n            }\n        }\n        System.out.println(duplicates);\n    }\n}",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "4"
+    ],
+    "correctIndex": 0,
+    "explanation": "Comparing all distinct index pairs (i < j) in [2, 2, 3, 4, 4]: indices (0, 1) match (both 2) and indices (3, 4) match (both 4). Total equal pairs = 2. Time complexity: O(n²) with O(1) extra space.",
+    "traceHeaders": [
+      "Pair (i, j)",
+      "Values",
+      "Equal?"
+    ],
+    "traceRows": [
+      [
+        "(0, 1)",
+        "2, 2",
+        "true -> duplicates = 1"
+      ],
+      [
+        "(3, 4)",
+        "4, 4",
+        "true -> duplicates = 2"
+      ]
+    ]
+  },
+  {
+    "id": 112,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Indexed Pairs",
+    "focus": "Nested indexed get() comparisons on LinkedList & O(n³) time complexity",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb12 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(2); l.add(4); l.add(6); l.add(8);\n\n        int sum = 0;\n        for (int i = 0; i < l.size(); i++) {\n            for (int j = 0; j < l.size(); j++) {\n                if (i != j && l.get(i) < l.get(j))\n                    sum += l.get(i);\n            }\n        }\n        System.out.println(sum);\n    }\n}",
+    "options": [
+      "24",
+      "20",
+      "28",
+      "30"
+    ],
+    "correctIndex": 1,
+    "explanation": "In [2, 4, 6, 8]: 2 < three values (+6), 4 < two values (+8), 6 < one value (+6), 8 < none. Total sum = 6 + 8 + 6 = 20. Time complexity: O(n²) pairs × O(n) per LinkedList.get() = O(n³) worst case.",
+    "traceHeaders": [
+      "i (l[i])",
+      "Count of l[j] > l[i]",
+      "Added",
+      "sum"
+    ],
+    "traceRows": [
+      [
+        "0 (2)",
+        "3 (4, 6, 8)",
+        "2 × 3 = 6",
+        "6"
+      ],
+      [
+        "1 (4)",
+        "2 (6, 8)",
+        "4 × 2 = 8",
+        "14"
+      ],
+      [
+        "2 (6)",
+        "1 (8)",
+        "6 × 1 = 6",
+        "20"
+      ],
+      [
+        "3 (8)",
+        "0",
+        "0",
+        "20"
+      ]
+    ]
+  },
+  {
+    "id": 113,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Parity Pairs",
+    "focus": "Counting ordered pairs in ArrayDeque with even sum (same parity)",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb13 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.add(1); d.add(2); d.add(3); d.add(4);\n\n        int count = 0;\n        for (int x : d) {\n            for (int y : d) {\n                if ((x + y) % 2 == 0) count++;\n            }\n        }\n        System.out.println(count);\n    }\n}",
+    "options": [
+      "4",
+      "6",
+      "10",
+      "8"
+    ],
+    "correctIndex": 3,
+    "explanation": "(x + y) is even whenever x and y have the same parity. There are 2 odd elements (1, 3 -> 2×2=4 pairs) and 2 even elements (2, 4 -> 2×2=4 pairs), so count = 8. Time complexity: O(n²); extra space O(1).",
+    "traceHeaders": [
+      "x",
+      "Matching y (even x+y)",
+      "count"
+    ],
+    "traceRows": [
+      [
+        "1, 3 (odds)",
+        "1, 3 (2 each -> 4)",
+        "4"
+      ],
+      [
+        "2, 4 (evens)",
+        "2, 4 (2 each -> 4)",
+        "8"
+      ]
+    ]
+  },
+  {
+    "id": 114,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashSet · Remove & Sum",
+    "focus": "Removing evens from HashSet then summing remaining odds",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb14 {\n    public static void main(String[] args) {\n        HashSet<Integer> s = new HashSet<>();\n        for (int i = 1; i <= 6; i++) s.add(i);\n\n        int removed = 0;\n        for (int i = 2; i <= 6; i += 2) {\n            if (s.remove(i)) removed++;\n        }\n        for (int x : s) {\n            if (x % 2 != 0) removed += x;\n        }\n        System.out.println(s.size());\n        System.out.println(removed);\n    }\n}",
+    "options": [
+      "3 and 12",
+      "3 and 9",
+      "4 and 12",
+      "3 and 15"
+    ],
+    "correctIndex": 0,
+    "explanation": "First loop removes 2, 4, and 6 -> removed becomes 3, leaving s = {1, 3, 5} (size 3). Second loop adds remaining odd values (1 + 3 + 5 = 9) into removed -> 3 + 9 = 12. Time complexity: O(n) average.",
+    "traceHeaders": [
+      "Phase",
+      "Set s",
+      "removed"
+    ],
+    "traceRows": [
+      [
+        "add 1..6",
+        "{1, 2, 3, 4, 5, 6}",
+        "0"
+      ],
+      [
+        "remove 2, 4, 6",
+        "{1, 3, 5} (size 3)",
+        "3"
+      ],
+      [
+        "add remaining odds (1+3+5)",
+        "{1, 3, 5}",
+        "3 + 9 = 12"
+      ]
+    ]
+  },
+  {
+    "id": 115,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · Frequency Map",
+    "focus": "Building frequency map with containsKey & computing weighted key*freq sum",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb15 {\n    public static void main(String[] args) {\n        HashMap<Integer, Integer> m = new HashMap<>();\n        int[] data = {1, 2, 1, 3, 2, 1};\n\n        for (int x : data) {\n            if (m.containsKey(x))\n                m.put(x, m.get(x) + 1);\n            else\n                m.put(x, 1);\n        }\n\n        int score = 0;\n        for (Integer k : m.keySet()) {\n            score += k * m.get(k);\n        }\n        System.out.println(m.size());\n        System.out.println(score);\n    }\n}",
+    "options": [
+      "3 and 11",
+      "3 and 10",
+      "3 and 12",
+      "4 and 11"
+    ],
+    "correctIndex": 1,
+    "explanation": "Frequencies are 1->3, 2->2, 3->1, so m.size() is 3. Note that summing k * count(k) over distinct keys equals the sum of the array: 1*3 + 2*2 + 3*1 = 10. Time complexity: O(n) average time and O(k) space.",
+    "traceHeaders": [
+      "Key k",
+      "m.get(k) (freq)",
+      "k * freq",
+      "score"
+    ],
+    "traceRows": [
+      [
+        "1",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "2",
+        "2",
+        "4",
+        "7"
+      ],
+      [
+        "3",
+        "1",
+        "3",
+        "10 (size=3)"
+      ]
+    ]
+  },
+  {
+    "id": 116,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Dynamic Size",
+    "focus": "Appending to ArrayList while loop condition re-reads a.size()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb16 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(1); a.add(2); a.add(3);\n\n        for (int i = 0; i < a.size(); i++) {\n            if (a.get(i) % 2 == 1)\n                a.add(a.get(i) * 10);\n        }\n        System.out.println(a);\n    }\n}",
+    "options": [
+      "[1, 2, 3, 10, 30, 100]",
+      "[1, 2, 3, 10]",
+      "[1, 2, 3, 10, 30]",
+      "Infinite loop"
+    ],
+    "correctIndex": 2,
+    "explanation": "At i=0 (1 is odd), appends 10 -> [1, 2, 3, 10]. At i=1 (2 is even), no append. At i=2 (3 is odd), appends 30 -> [1, 2, 3, 10, 30]. At i=3 and i=4, 10 and 30 are even so no more appends occur and loop exits cleanly. Time complexity: O(n).",
+    "traceHeaders": [
+      "i",
+      "a.get(i)",
+      "Odd? Action",
+      "ArrayList a"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "1",
+        "yes -> add(10)",
+        "[1, 2, 3, 10]"
+      ],
+      [
+        "1",
+        "2",
+        "no",
+        "[1, 2, 3, 10]"
+      ],
+      [
+        "2",
+        "3",
+        "yes -> add(30)",
+        "[1, 2, 3, 10, 30]"
+      ],
+      [
+        "3, 4",
+        "10, 30",
+        "no (both even)",
+        "[1, 2, 3, 10, 30]"
+      ]
+    ]
+  },
+  {
+    "id": 117,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Conditional Ends",
+    "focus": "Removing from front & conditionally putting at head vs tail",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb17 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(1); l.add(2); l.add(3); l.add(4); l.add(5);\n\n        for (int i = 0; i < 3; i++) {\n            int x = l.removeFirst();\n            if (x % 2 == 1) l.addLast(x * 2);\n            else l.addFirst(x);\n        }\n        System.out.println(l);\n    }\n}",
+    "options": [
+      "[2, 3, 4, 5, 2]",
+      "[2, 4, 5, 2, 6]",
+      "[4, 5, 2, 6, 2]",
+      "[1, 2, 3, 4, 5]"
+    ],
+    "correctIndex": 0,
+    "explanation": "Pass i=0 removes 1 (odd) -> addLast(2) makes [2, 3, 4, 5, 2]. Pass i=1 removes 2 (even) -> addFirst(2) keeps it [2, 3, 4, 5, 2]. Pass i=2 does the same! Final list: [2, 3, 4, 5, 2]. Time complexity: O(1) for 3 fixed passes (O(n) for n passes).",
+    "traceHeaders": [
+      "i",
+      "x = removeFirst()",
+      "Branch",
+      "LinkedList l"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "1",
+        "odd -> addLast(2)",
+        "[2, 3, 4, 5, 2]"
+      ],
+      [
+        "1",
+        "2",
+        "even -> addFirst(2)",
+        "[2, 3, 4, 5, 2]"
+      ],
+      [
+        "2",
+        "2",
+        "even -> addFirst(2)",
+        "[2, 3, 4, 5, 2]"
+      ]
+    ]
+  },
+  {
+    "id": 118,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · Nested Values",
+    "focus": "Nested m.values() iteration summing positive differences (y - x)",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb18 {\n    public static void main(String[] args) {\n        HashMap<Integer, Integer> m = new HashMap<>();\n        m.put(1, 1); m.put(2, 2); m.put(3, 3);\n\n        int c = 0;\n        for (int x : m.values()) {\n            for (int y : m.values()) {\n                if (x < y) c += y - x;\n            }\n        }\n        System.out.println(c);\n    }\n}",
+    "options": [
+      "6",
+      "4",
+      "8",
+      "10"
+    ],
+    "correctIndex": 1,
+    "explanation": "Values are 1, 2, 3 (order-independent). Ordered pairs with x < y are (1, 2) -> +1, (1, 3) -> +2, and (2, 3) -> +1. Total c = 1 + 2 + 1 = 4. Time complexity: O(n²) average; extra space O(1).",
+    "traceHeaders": [
+      "Pair (x, y) with x < y",
+      "y - x",
+      "c"
+    ],
+    "traceRows": [
+      [
+        "(1, 2)",
+        "1",
+        "1"
+      ],
+      [
+        "(1, 3)",
+        "2",
+        "3"
+      ],
+      [
+        "(2, 3)",
+        "1",
+        "4"
+      ]
+    ]
+  },
+  {
+    "id": 119,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Collections · All Five",
+    "focus": "Chaining ArrayList -> LinkedList -> ArrayDeque -> HashSet -> HashMap",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb19 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(2); a.add(4); a.add(6);\n\n        LinkedList<Integer> l = new LinkedList<>();\n        l.addAll(a);\n        l.removeFirst();\n        l.addLast(8);\n\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.addAll(l);\n        d.push(2);\n\n        HashSet<Integer> s = new HashSet<>(d);\n\n        HashMap<Integer, Integer> m = new HashMap<>();\n        for (int x : s) m.put(x, x * 2);\n\n        int total = 0;\n        for (int x : d) {\n            if (m.containsKey(x)) total += m.get(x);\n        }\n        System.out.println(s.size());\n        System.out.println(total);\n    }\n}",
+    "options": [
+      "4 and 44",
+      "3 and 40",
+      "4 and 40",
+      "4 and 36"
+    ],
+    "correctIndex": 2,
+    "explanation": "a=[2,4,6] -> l removes 2, adds 8 -> [4,6,8] -> d copies l and pushes 2 -> [2,4,6,8]. Set s has 4 items {2,4,6,8}; Map m stores {2=4, 4=8, 6=12, 8=16}. Summing m.get(x) across d gives 4 + 8 + 12 + 16 = 40. Time complexity: O(n) average and O(n) space.",
+    "traceHeaders": [
+      "Collection",
+      "State"
+    ],
+    "traceRows": [
+      [
+        "ArrayList a -> LinkedList l",
+        "a=[2,4,6] -> l=[4,6,8]"
+      ],
+      [
+        "ArrayDeque d -> HashSet s",
+        "d=[2,4,6,8] -> s={2,4,6,8} (size 4)"
+      ],
+      [
+        "HashMap m & total",
+        "m={2=4,4=8,6=12,8=16} -> total=40"
+      ]
+    ]
+  },
+  {
+    "id": 120,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Stride Loop",
+    "focus": "Counting iterations of outer i++ and inner j += 2 nested loops",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Jmb20 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        for (int i = 1; i <= 5; i++) a.add(i);\n\n        int checks = 0;\n        for (int i = 0; i < a.size(); i++) {\n            for (int j = 0; j < a.size(); j += 2) {\n                checks++;\n            }\n        }\n        System.out.println(checks);\n    }\n}",
+    "options": [
+      "10",
+      "12",
+      "25",
+      "15"
+    ],
+    "correctIndex": 3,
+    "explanation": "a.size() is 5. Outer loop runs 5 times (i = 0..4). Inner loop steps j += 2, visiting indices 0, 2, 4 (3 iterations per outer pass). Total checks = 5 × 3 = 15. Time complexity: O(n) × O(n/2) = O(n²); extra space O(1).",
+    "traceHeaders": [
+      "Outer i",
+      "Inner j values",
+      "Count per pass",
+      "checks"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "0, 2, 4",
+        "3",
+        "3"
+      ],
+      [
+        "1",
+        "0, 2, 4",
+        "3",
+        "6"
+      ],
+      [
+        "2, 3, 4",
+        "0, 2, 4 (×3)",
+        "9",
+        "15"
+      ]
+    ]
+  },
+  {
+    "id": 121,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Index Shift",
+    "focus": "Inserting into ArrayList during forward loop & skipping shifted element",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp01 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(2); a.add(4); a.add(6);\n\n        for (int i = 0; i < a.size(); i++) {\n            if (i == 1) {\n                a.add(i, a.get(i - 1) + a.get(i));\n            } else if (a.get(i) % 2 == 0) {\n                a.set(i, a.get(i) / 2);\n            }\n        }\n        System.out.println(a);\n    }\n}",
+    "options": [
+      "[1, 4, 2, 3]",
+      "[1, 5, 2, 3]",
+      "[2, 5, 2, 3]",
+      "[1, 5, 4, 3]"
+    ],
+    "correctIndex": 1,
+    "explanation": "i=0: 2 is even -> set(0, 1) -> [1, 4, 6]. i=1: inserts a.get(0)+a.get(1) = 1+4 = 5 at index 1 -> [1, 5, 4, 6], shifting 4 to index 2! Then i=2 visits 4 -> set(2, 2) -> [1, 5, 2, 6]; i=3 visits 6 -> set(3, 3) -> [1, 5, 2, 3].",
+    "traceHeaders": [
+      "i",
+      "Action",
+      "ArrayList a (after)"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "set(0, 2/2)",
+        "[1, 4, 6]"
+      ],
+      [
+        "1",
+        "add(1, 1 + 4 = 5)",
+        "[1, 5, 4, 6]"
+      ],
+      [
+        "2",
+        "set(2, 4/2)",
+        "[1, 5, 2, 6]"
+      ],
+      [
+        "3",
+        "set(3, 6/2)",
+        "[1, 5, 2, 3]"
+      ]
+    ]
+  },
+  {
+    "id": 122,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · ListIterator",
+    "focus": "ListIterator(1) traversal with set(), add(), next(), remove(), addFirst & removeLast",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp02 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(4); l.add(8); l.add(12); l.add(16);\n\n        ListIterator<Integer> it = l.listIterator(1);\n        int x = it.next();\n        it.set(x + 2);\n        it.add(11);\n        int y = it.next();\n        if (y % 2 == 0) it.remove();\n\n        l.addFirst(2);\n        l.removeLast();\n        System.out.println(l);\n        System.out.println(x + y);\n    }\n}",
+    "options": [
+      "[2, 4, 10, 11, 16] and 20",
+      "[2, 4, 10, 11, 12] and 20",
+      "[2, 4, 10, 11] and 20",
+      "[2, 4, 10, 11] and 19"
+    ],
+    "correctIndex": 2,
+    "explanation": "listIterator(1) starts before 8. x = it.next() = 8; set(10) updates 8->10; it.add(11) inserts 11 before 12 -> [4, 10, 11, 12, 16]. Next y = it.next() = 12 (even), so it.remove() drops 12 -> [4, 10, 11, 16]. addFirst(2) and removeLast() leave [2, 4, 10, 11], and x + y = 8 + 12 = 20.",
+    "traceHeaders": [
+      "Operation",
+      "x / y",
+      "LinkedList l"
+    ],
+    "traceRows": [
+      [
+        "x = it.next(); set(x+2); add(11)",
+        "x = 8",
+        "[4, 10, 11, 12, 16]"
+      ],
+      [
+        "y = it.next(); if even remove()",
+        "y = 12",
+        "[4, 10, 11, 16]"
+      ],
+      [
+        "addFirst(2); removeLast()",
+        "x+y = 20",
+        "[2, 4, 10, 11]"
+      ]
+    ]
+  },
+  {
+    "id": 123,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Stack/Queue",
+    "focus": "Interleaving offer, push, pollLast, pop, offerFirst, peek & removeLast",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp03 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.offer(1); d.offer(2); d.offer(3);\n        d.push(0);\n\n        int a = d.pollLast();\n        int b = d.pop();\n        d.offerFirst(a + b);\n        d.offer(4);\n\n        int x = d.peek();\n        int y = d.removeLast();\n        System.out.println(d);\n        System.out.println(x + y);\n    }\n}",
+    "options": [
+      "[1, 2, 3] and 7",
+      "[3, 1, 2] and 13",
+      "[1, 2, 4] and 5",
+      "[3, 1, 2] and 7"
+    ],
+    "correctIndex": 3,
+    "explanation": "d becomes [0, 1, 2, 3]. pollLast() removes a = 3 and pop() removes b = 0 -> [1, 2]. offerFirst(3) and offer(4) give [3, 1, 2, 4]. peek() sets x = 3, removeLast() pops y = 4 -> [3, 1, 2] and x + y = 7.",
+    "traceHeaders": [
+      "Step",
+      "Extracted",
+      "ArrayDeque d"
+    ],
+    "traceRows": [
+      [
+        "offer 1,2,3; push 0",
+        "—",
+        "[0, 1, 2, 3]"
+      ],
+      [
+        "a = pollLast(); b = pop()",
+        "a=3, b=0",
+        "[1, 2]"
+      ],
+      [
+        "offerFirst(3); offer(4)",
+        "—",
+        "[3, 1, 2, 4]"
+      ],
+      [
+        "x = peek(); y = removeLast()",
+        "x=3, y=4 (sum 7)",
+        "[3, 1, 2]"
+      ]
+    ]
+  },
+  {
+    "id": 124,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashSet · retainAll",
+    "focus": "Set<Integer> retainAll(), duplicate add(), remove() & contains()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp04 {\n    public static void main(String[] args) {\n        Set<Integer> a = new HashSet<>();\n        Set<Integer> b = new HashSet<>();\n        for (int i = 1; i <= 4; i++) a.add(i);\n        for (int i = 2; i <= 6; i += 2) b.add(i);\n\n        a.retainAll(b);\n        a.add(6);\n        a.remove(2);\n\n        System.out.println(a.size());\n        System.out.println(a.contains(4));\n        System.out.println(a.contains(2));\n        System.out.println(a.contains(6));\n    }\n}",
+    "options": [
+      "2, true, false, true",
+      "3, true, false, true",
+      "2, false, false, true",
+      "1, true, false, false"
+    ],
+    "correctIndex": 0,
+    "explanation": "a={1,2,3,4} and b={2,4,6}. retainAll keeps {2, 4}; add(6) gives {2, 4, 6}; remove(2) leaves {4, 6}. Output: size 2, contains(4)=true, contains(2)=false, contains(6)=true.",
+    "traceHeaders": [
+      "Operation",
+      "Set a",
+      "Set b"
+    ],
+    "traceRows": [
+      [
+        "init loops",
+        "{1, 2, 3, 4}",
+        "{2, 4, 6}"
+      ],
+      [
+        "a.retainAll(b); a.add(6)",
+        "{2, 4, 6}",
+        "{2, 4, 6}"
+      ],
+      [
+        "a.remove(2)",
+        "{4, 6} (size 2)",
+        "{2, 4, 6}"
+      ]
+    ]
+  },
+  {
+    "id": 125,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · Mutations",
+    "focus": "Dependent HashMap puts, remove(), replace() & summing values()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp05 {\n    public static void main(String[] args) {\n        HashMap<Integer, Integer> m = new HashMap<>();\n        m.put(1, 10); m.put(2, 20); m.put(3, 30);\n\n        int x = m.get(1);\n        m.put(2, x + m.get(3));\n        m.remove(3);\n        m.put(4, m.get(2) - m.get(1));\n        m.replace(1, 10);\n\n        int sum = 0;\n        for (Integer value : m.values()) sum += value;\n\n        System.out.println(m.size());\n        System.out.println(m.get(4));\n        System.out.println(sum);\n    }\n}",
+    "options": [
+      "3, 20, 50",
+      "2, 30, 80",
+      "3, 30, 80",
+      "3, 40, 90"
+    ],
+    "correctIndex": 2,
+    "explanation": "Key 2 becomes 10 + 30 = 40. Key 3 is removed. Key 4 becomes 40 - 10 = 30. replace(1, 10) keeps key 1 at 10. Map holds {1=10, 2=40, 4=30}: size 3, m.get(4)=30, sum = 10 + 40 + 30 = 80.",
+    "traceHeaders": [
+      "Step",
+      "HashMap m",
+      "sum"
+    ],
+    "traceRows": [
+      [
+        "init + put(2, 10+30)",
+        "{1=10, 2=40, 3=30}",
+        "0"
+      ],
+      [
+        "remove(3); put(4, 40-10); replace(1,10)",
+        "{1=10, 2=40, 4=30}",
+        "0"
+      ],
+      [
+        "sum m.values()",
+        "size=3, m[4]=30",
+        "10+40+30 = 80"
+      ]
+    ]
+  },
+  {
+    "id": 126,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · HashSet Sync",
+    "focus": "Removing selected list items from HashSet, scaling list & addAll()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp06 {\n    public static void main(String[] args) {\n        ArrayList<Integer> l = new ArrayList<>();\n        HashSet<Integer> s = new HashSet<>();\n        for (int i = 1; i <= 4; i++) { l.add(i); s.add(i); }\n\n        for (int i = 0; i < l.size(); i++) {\n            if (i % 2 == 0) {\n                s.remove(l.get(i));\n                l.set(i, l.get(i) * 10);\n            }\n        }\n        s.addAll(l);\n\n        System.out.println(l);\n        System.out.println(s.size());\n        System.out.println(s.contains(1));\n        System.out.println(s.contains(30));\n    }\n}",
+    "options": [
+      "[10, 2, 30, 4], 6, true, true",
+      "[10, 2, 30, 4], 3, false, true",
+      "[1, 20, 3, 40], 4, true, false",
+      "[10, 2, 30, 4], 4, false, true"
+    ],
+    "correctIndex": 3,
+    "explanation": "Even indices 0 and 2 hold values 1 and 3: s removes 1 and 3 (leaving {2, 4}), while l scales them to 10 and 30 -> [10, 2, 30, 4]. s.addAll(l) yields {2, 4, 10, 30}: size 4, contains(1)=false, contains(30)=true.",
+    "traceHeaders": [
+      "Step",
+      "ArrayList l",
+      "HashSet s"
+    ],
+    "traceRows": [
+      [
+        "init",
+        "[1, 2, 3, 4]",
+        "{1, 2, 3, 4}"
+      ],
+      [
+        "i=0, 2 even",
+        "[10, 2, 30, 4]",
+        "{2, 4}"
+      ],
+      [
+        "s.addAll(l)",
+        "[10, 2, 30, 4]",
+        "{2, 4, 10, 30} (size 4)"
+      ]
+    ]
+  },
+  {
+    "id": 127,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Parity Count",
+    "focus": "Counting upper-triangular pairs with even sum then appending & removing index 1",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp07 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(1); a.add(2); a.add(3);\n\n        int count = 0;\n        for (int i = 0; i < a.size(); i++) {\n            for (int j = i; j < a.size(); j++) {\n                if ((a.get(i) + a.get(j)) % 2 == 0) count++;\n            }\n        }\n        a.add(count);\n        a.remove(1);\n\n        int total = 0;\n        for (int n : a) total += n;\n\n        System.out.println(count);\n        System.out.println(a);\n        System.out.println(total);\n    }\n}",
+    "options": [
+      "4, [1, 3, 4], 8",
+      "3, [1, 3, 3], 7",
+      "4, [1, 3, 4], 7",
+      "5, [1, 3, 5], 9"
+    ],
+    "correctIndex": 0,
+    "explanation": "Even-sum index pairs with i <= j are (0,0)->(1+1), (0,2)->(1+3), (1,1)->(2+2), (2,2)->(3+3) -> count = 4. a becomes [1, 2, 3, 4], then remove(1) deletes 2 -> [1, 3, 4], summing to 8.",
+    "traceHeaders": [
+      "Step",
+      "count",
+      "ArrayList a"
+    ],
+    "traceRows": [
+      [
+        "Even pairs: (1,1),(1,3),(2,2),(3,3)",
+        "4",
+        "[1, 2, 3]"
+      ],
+      [
+        "a.add(4); a.remove(1)",
+        "4",
+        "[1, 3, 4], sum=8"
+      ]
+    ]
+  },
+  {
+    "id": 128,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Nested ArrayLists",
+    "focus": "Mutating rows inside ArrayList<ArrayList<Integer>>",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp08 {\n    public static void main(String[] args) {\n        ArrayList<ArrayList<Integer>> matrix = new ArrayList<>();\n        ArrayList<Integer> r1 = new ArrayList<>();\n        ArrayList<Integer> r2 = new ArrayList<>();\n        r1.add(1); r1.add(2);\n        r2.add(3); r2.add(4);\n        matrix.add(r1); matrix.add(r2);\n\n        int sum = 0;\n        for (int i = 0; i < matrix.size(); i++) {\n            for (int j = 0; j < matrix.get(i).size(); j++)\n                sum += matrix.get(i).get(j);\n        }\n        matrix.get(0).add(1, sum);\n        matrix.get(1).set(0, matrix.get(1).get(1));\n\n        System.out.println(matrix);\n        System.out.println(matrix.get(0).size());\n        System.out.println(sum);\n    }\n}",
+    "options": [
+      "[[1, 2, 10], [3, 4]], 3, 10",
+      "[[1, 10, 2], [4, 4]], 3, 10",
+      "[[1, 10, 2], [4, 4]], 2, 10",
+      "[[1, 10, 2], [3, 4]], 3, 12"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sum of 1+2+3+4 is 10. matrix.get(0).add(1, 10) inserts 10 between 1 and 2 -> [1, 10, 2] (size 3). matrix.get(1).set(0, 4) updates row 1 -> [4, 4].",
+    "traceHeaders": [
+      "Step",
+      "sum",
+      "matrix"
+    ],
+    "traceRows": [
+      [
+        "Sum all elements",
+        "10",
+        "[[1, 2], [3, 4]]"
+      ],
+      [
+        "row0.add(1, 10); row1.set(0, 4)",
+        "10",
+        "[[1, 10, 2], [4, 4]] (row0 size=3)"
+      ]
+    ]
+  },
+  {
+    "id": 129,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Reverse Loop",
+    "focus": "Reverse removal of multiples of 10 then indexed sum insertion",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp09 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(5); l.add(10); l.add(15); l.add(20); l.add(25);\n\n        for (int i = l.size() - 1; i >= 0; i--) {\n            if (l.get(i) % 10 == 0) l.remove(i);\n        }\n        l.add(1, l.get(0) + l.get(2));\n\n        System.out.println(l);\n        System.out.println(l.get(2));\n    }\n}",
+    "options": [
+      "[5, 30, 25] and 25",
+      "[5, 15, 30, 25] and 30",
+      "[5, 30, 15, 25] and 30",
+      "[5, 30, 15, 25] and 15"
+    ],
+    "correctIndex": 3,
+    "explanation": "Reverse loop removes 20 and 10, leaving [5, 15, 25]. l.get(0) + l.get(2) = 5 + 25 = 30. Inserting 30 at index 1 yields [5, 30, 15, 25], pushing 15 to index 2.",
+    "traceHeaders": [
+      "Step",
+      "LinkedList l",
+      "l.get(2)"
+    ],
+    "traceRows": [
+      [
+        "Remove multiples of 10",
+        "[5, 15, 25]",
+        "25"
+      ],
+      [
+        "l.add(1, 5 + 25 = 30)",
+        "[5, 30, 15, 25]",
+        "15"
+      ]
+    ]
+  },
+  {
+    "id": 130,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Accumulator Loop",
+    "focus": "Modifying deque items inside nested loop before re-enqueuing",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp10 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.add(1); d.add(2); d.add(3);\n\n        for (int i = 0; i < 2; i++) {\n            int x = d.pollFirst();\n            for (int j = 0; j <= i; j++) x += j;\n            d.offerLast(x);\n        }\n        System.out.println(d);\n        System.out.println(d.peekFirst());\n        System.out.println(d.peekLast());\n    }\n}",
+    "options": [
+      "[3, 1, 3], 3, 3",
+      "[3, 1, 2], 3, 2",
+      "[2, 3, 3], 2, 3",
+      "[1, 2, 3], 1, 3"
+    ],
+    "correctIndex": 0,
+    "explanation": "i=0: x = pollFirst() = 1; j=0 adds 0 -> x=1 -> [2, 3, 1]. i=1: x = pollFirst() = 2; j=0..1 adds 0+1 -> x=3 -> [3, 1, 3]. Both peekFirst() and peekLast() return 3.",
+    "traceHeaders": [
+      "i",
+      "x (start -> after inner loop)",
+      "ArrayDeque d"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "1 -> 1 + 0 = 1",
+        "[2, 3, 1]"
+      ],
+      [
+        "1",
+        "2 -> 2 + 0 + 1 = 3",
+        "[3, 1, 3], peekFirst=3, peekLast=3"
+      ]
+    ]
+  },
+  {
+    "id": 131,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashSet · equals & hashCode",
+    "focus": "HashSet uniqueness and lookup with custom Employee equals() / hashCode()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp11 {\n    static class Employee {\n        int id;\n        Employee(int id) { this.id = id; }\n        public boolean equals(Object obj) {\n            if (this == obj) return true;\n            if (!(obj instanceof Employee)) return false;\n            Employee e = (Employee) obj;\n            return id == e.id;\n        }\n        public int hashCode() { return id; }\n    }\n\n    public static void main(String[] args) {\n        HashSet<Employee> s = new HashSet<>();\n        s.add(new Employee(10));\n        s.add(new Employee(20));\n        s.add(new Employee(10));\n\n        Employee e = new Employee(20);\n        System.out.println(s.size());\n        System.out.println(s.contains(e));\n\n        s.remove(new Employee(10));\n        s.add(new Employee(30));\n        System.out.println(s.size());\n        System.out.println(s.contains(new Employee(10)));\n    }\n}",
+    "options": [
+      "3, true, 3, false",
+      "2, true, 2, false",
+      "2, false, 3, true",
+      "3, false, 2, false"
+    ],
+    "correctIndex": 1,
+    "explanation": "Because Employee overrides both hashCode() and equals() by id, the second Employee(10) is treated as a duplicate -> initial size 2. New Employee(20) matches contains() -> true. Removing id 10 and adding id 30 leaves {20, 30}: size 2, contains(10)=false.",
+    "traceHeaders": [
+      "Step",
+      "Employee IDs in s",
+      "Output"
+    ],
+    "traceRows": [
+      [
+        "add 10, 20, 10",
+        "{10, 20}",
+        "size=2, contains(20)=true"
+      ],
+      [
+        "remove 10; add 30",
+        "{20, 30}",
+        "size=2, contains(10)=false"
+      ]
+    ]
+  },
+  {
+    "id": 132,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · Key Snapshot",
+    "focus": "Iterating over a copied key ArrayList while mutating the HashMap",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp12 {\n    public static void main(String[] args) {\n        HashMap<Integer, String> m = new HashMap<>();\n        m.put(1, \"A\"); m.put(2, \"B\"); m.put(3, \"C\"); m.put(4, \"D\");\n\n        ArrayList<Integer> keys = new ArrayList<>(m.keySet());\n        for (int key : keys) {\n            if (key % 2 == 0) m.remove(key);\n            else m.put(key, m.get(key) + \"X\");\n        }\n\n        System.out.println(m.size());\n        System.out.println(m.get(1));\n        System.out.println(m.get(3));\n        System.out.println(m.containsKey(2));\n    }\n}",
+    "options": [
+      "4, A, C, true",
+      "2, A, C, false",
+      "2, AX, CX, false",
+      "3, AX, CX, true"
+    ],
+    "correctIndex": 2,
+    "explanation": "Copying m.keySet() into a separate ArrayList prevents ConcurrentModificationException when removing keys from m. Even keys (2, 4) are removed; odd keys become 1=\"AX\" and 3=\"CX\". Final size is 2 and containsKey(2) is false.",
+    "traceHeaders": [
+      "Snapshot key",
+      "Action on m",
+      "Map entries remaining"
+    ],
+    "traceRows": [
+      [
+        "2, 4 (even)",
+        "m.remove(key)",
+        "1, 3 remain"
+      ],
+      [
+        "1, 3 (odd)",
+        "append \"X\" to value",
+        "{1=AX, 3=CX} -> size 2, false"
+      ]
+    ]
+  },
+  {
+    "id": 133,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Fail-Fast Trap",
+    "focus": "ConcurrentModificationException when structurally modifying list inside for-each",
+    "prompt": "What will be the behaviour/output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp13 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(10); a.add(20); a.add(30); a.add(40);\n\n        for (Integer n : a) {\n            if (n == 10) a.remove(Integer.valueOf(30));\n            System.out.println(n);\n        }\n        System.out.println(a);\n    }\n}",
+    "options": [
+      "Prints 10, then throws ConcurrentModificationException",
+      "Prints 10, 20, 40, then [10, 20, 40]",
+      "Prints all four values, then [10, 20, 40]",
+      "Throws IndexOutOfBoundsException before printing"
+    ],
+    "correctIndex": 0,
+    "explanation": "On iteration 1 (n=10), a.remove(Integer.valueOf(30)) increments a's modCount directly, then System.out.println(n) prints 10. On the next iteration, the hidden for-each Iterator detects expectedModCount != modCount in next() and throws ConcurrentModificationException.",
+    "traceHeaders": [
+      "Step",
+      "modCount vs expectedModCount",
+      "Result"
+    ],
+    "traceRows": [
+      [
+        "n = 10: a.remove(30)",
+        "modCount changes while iterator is open",
+        "Prints 10"
+      ],
+      [
+        "Second iterator.next()",
+        "modCount mismatch!",
+        "Throws ConcurrentModificationException"
+      ]
+    ]
+  },
+  {
+    "id": 134,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Iterator State",
+    "focus": "Calling it.remove() twice without an intervening it.next() throws IllegalStateException",
+    "prompt": "What will be the behaviour/output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp14 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(5); l.add(10); l.add(15);\n\n        Iterator<Integer> it = l.iterator();\n        int x = it.next();\n        it.remove();\n        int y = it.next();\n        it.remove();\n        System.out.println(x + y);\n        it.remove();\n        System.out.println(l);\n    }\n}",
+    "options": [
+      "Prints 15, then [15]",
+      "Prints 15, then throws IllegalStateException",
+      "Throws IllegalStateException before printing",
+      "Prints 15, then throws ConcurrentModificationException"
+    ],
+    "correctIndex": 1,
+    "explanation": "The first two next()+remove() pairs validly remove 5 (x=5) and 10 (y=10), and x + y prints 15. However, each it.remove() clears the last-returned element; calling it.remove() again without calling it.next() first throws IllegalStateException.",
+    "traceHeaders": [
+      "Statement",
+      "lastRet state",
+      "Outcome"
+    ],
+    "traceRows": [
+      [
+        "next() -> 5; remove(); next() -> 10; remove()",
+        "cleared after 2nd remove()",
+        "Prints 15"
+      ],
+      [
+        "3rd it.remove()",
+        "no next() called since last remove()",
+        "Throws IllegalStateException"
+      ]
+    ]
+  },
+  {
+    "id": 135,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Null Trap",
+    "focus": "ArrayDeque rejects null elements with NullPointerException",
+    "prompt": "What will be the behaviour/output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp15 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.offer(10);\n        d.offer(20);\n\n        Integer x = d.pollFirst();\n        d.offerLast(x + 5);\n        d.offerFirst(null);\n        System.out.println(d);\n    }\n}",
+    "options": [
+      "[null, 20, 15]",
+      "[20, 15]",
+      "Throws NullPointerException at offerFirst(null)",
+      "Throws NullPointerException at pollFirst()"
+    ],
+    "correctIndex": 2,
+    "explanation": "ArrayDeque prohibits null elements (because null is used as a sentinel return value by poll()/peek()). pollFirst() succeeds (x=10) and offerLast(15) succeeds ([20, 15]), then offerFirst(null) immediately throws NullPointerException.",
+    "traceHeaders": [
+      "Statement",
+      "ArrayDeque d",
+      "Outcome"
+    ],
+    "traceRows": [
+      [
+        "offer(10, 20); x=pollFirst(); offerLast(15)",
+        "[20, 15]",
+        "x = 10"
+      ],
+      [
+        "d.offerFirst(null)",
+        "[20, 15]",
+        "Throws NullPointerException"
+      ]
+    ]
+  },
+  {
+    "id": 136,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "HashMap · EntrySet Update",
+    "focus": "Mutating odd-key entries via e.setValue() before accumulating sum",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Exp16 {\n    public static void main(String[] args) {\n        HashMap<Integer, Integer> m = new HashMap<>();\n        m.put(1, 2); m.put(2, 3); m.put(3, 4);\n\n        int sum = 0;\n        for (Map.Entry<Integer, Integer> e : m.entrySet()) {\n            if (e.getKey() % 2 != 0) e.setValue(e.getValue() * 2);\n            sum += e.getValue();\n        }\n        System.out.println(m.get(1));\n        System.out.println(m.get(3));\n        System.out.println(sum);\n        System.out.println(m.size());\n    }\n}",
+    "options": [
+      "2, 4, 9, 3",
+      "4, 8, 9, 2",
+      "2, 8, 14, 3",
+      "4, 8, 15, 3"
+    ],
+    "correctIndex": 3,
+    "explanation": "Keys 1 and 3 are odd, so their values double from 2->4 and 4->8; even key 2 keeps 3. Summing updated values gives 4 + 3 + 8 = 15 across all 3 entries.",
+    "traceHeaders": [
+      "Key",
+      "Odd key? New value",
+      "sum contribution"
+    ],
+    "traceRows": [
+      [
+        "1",
+        "yes: 2 * 2 = 4",
+        "+4"
+      ],
+      [
+        "2",
+        "no: stays 3",
+        "+3"
+      ],
+      [
+        "3",
+        "yes: 4 * 2 = 8",
+        "+8 -> total 15 (size 3)"
+      ]
+    ]
+  },
+  {
+    "id": 137,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Complexity · LinkedList.contains",
+    "focus": "Time complexity of nested loops calling O(n) LinkedList.contains()",
+    "prompt": "What is the time complexity of the following code (where n is the number of elements; LinkedList search is O(n) and ArrayList get is O(1))?",
+    "code": "import java.util.*;\n\npublic class Exp17 {\n    public static void main(String[] args) {\n        int n = 100;\n        ArrayList<Integer> a = new ArrayList<>();\n        LinkedList<Integer> l = new LinkedList<>();\n        for (int i = 0; i < n; i++) { a.add(i); l.add(i); }\n\n        int count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (l.contains(a.get(j))) count++;\n            }\n        }\n        System.out.println(count);\n    }\n}",
+    "options": [
+      "O(n)",
+      "O(n³)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "correctIndex": 1,
+    "explanation": "The doubly nested loop executes n² iterations. Each iteration runs a.get(j) in O(1) followed by l.contains(...) which traverses the LinkedList linearly in O(n). Therefore total time is n² × O(n) = O(n³). (Actual printed count for n=100 is 10000.)",
+    "traceHeaders": [
+      "Loop Level",
+      "Operation",
+      "Cost"
+    ],
+    "traceRows": [
+      [
+        "Setup loop (0..n-1)",
+        "a.add, l.add",
+        "O(n)"
+      ],
+      [
+        "Outer × Inner (n × n)",
+        "a.get(j) = O(1), l.contains() = O(n)",
+        "O(n²) × O(n) = O(n³)"
+      ]
+    ]
+  },
+  {
+    "id": 138,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Complexity · LinkedList.get",
+    "focus": "Time complexity of nested indexed LinkedList.get(j) loop",
+    "prompt": "What is the time complexity of the following code (where n is the number of elements and LinkedList indexed access is O(n))?",
+    "code": "import java.util.*;\n\npublic class Exp18 {\n    public static void main(String[] args) {\n        int n = 100;\n        LinkedList<Integer> l = new LinkedList<>();\n        for (int i = 0; i < n; i++) l.add(i);\n\n        int total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                total += l.get(j);\n            }\n        }\n        System.out.println(total);\n    }\n}",
+    "options": [
+      "O(n²)",
+      "O(n log n)",
+      "O(n³)",
+      "O(n)"
+    ],
+    "correctIndex": 2,
+    "explanation": "The nested loops execute n² times, and calling l.get(j) on a LinkedList traverses from an end in O(n) average/worst time -> O(n³) overall. Replacing it with an iterator/enhanced-for reduces total time to O(n²). (Printed total for n=100 is 495000.)",
+    "traceHeaders": [
+      "Component",
+      "Per-call cost",
+      "Total over n² pairs"
+    ],
+    "traceRows": [
+      [
+        "l.get(j) on LinkedList",
+        "O(n)",
+        "O(n²) × O(n) = O(n³)"
+      ]
+    ]
+  },
+  {
+    "id": 139,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Complexity · HashSet",
+    "focus": "Average-case time complexity of O(1) HashSet.contains inside nested loop",
+    "prompt": "What is the average-case time complexity of the following code (where n is the number of elements and HashSet basic operations are O(1) on average)?",
+    "code": "import java.util.*;\n\npublic class Exp19 {\n    public static void main(String[] args) {\n        int n = 100;\n        HashSet<Integer> s = new HashSet<>();\n        for (int i = 0; i < n; i++) s.add(i);\n\n        int count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (s.contains(i + j)) count++;\n            }\n        }\n        System.out.println(count);\n    }\n}",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n³)",
+      "O(n²)"
+    ],
+    "correctIndex": 3,
+    "explanation": "Two nested loops perform n² iterations, and HashSet.contains(i + j) runs in O(1) average time. Total average-case time is O(n²) × O(1) = O(n²). (Actual printed count for n=100 is 5050.)",
+    "traceHeaders": [
+      "Component",
+      "Average cost",
+      "Combined complexity"
+    ],
+    "traceRows": [
+      [
+        "Two n-step loops",
+        "n² iterations",
+        "O(n²)"
+      ],
+      [
+        "s.contains(i + j)",
+        "O(1) average",
+        "O(n²) total"
+      ]
+    ]
+  },
+  {
+    "id": 140,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Complexity · remove(0)",
+    "focus": "Cumulative shifting cost when repeatedly calling ArrayList.remove(0)",
+    "prompt": "What is the time complexity of the following code (where n is the number of elements)?",
+    "code": "import java.util.*;\n\npublic class Exp20 {\n    public static void main(String[] args) {\n        int n = 100;\n        ArrayList<Integer> a = new ArrayList<>();\n        for (int i = 0; i < n; i++) a.add(i);\n\n        int total = 0;\n        while (!a.isEmpty()) {\n            total += a.remove(0);\n        }\n        System.out.println(total);\n    }\n}",
+    "options": [
+      "O(n²)",
+      "O(n)",
+      "O(n log n)",
+      "O(n³)"
+    ],
+    "correctIndex": 0,
+    "explanation": "Removing index 0 shifts all remaining elements left by 1: (n-1) + (n-2) + ... + 1 = n(n-1)/2 shifts -> O(n²) total time. (Using ArrayDeque.pollFirst() would make it O(n). Printed total for n=100 is 4950.)",
+    "traceHeaders": [
+      "Operation",
+      "Shifts per step",
+      "Total"
+    ],
+    "traceRows": [
+      [
+        "while (!a.isEmpty()) a.remove(0)",
+        "(n-1) + (n-2) + ... + 1",
+        "O(n²)"
+      ]
+    ]
+  },
+  {
+    "id": 141,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Iterator + Insert",
+    "focus": "Removing evens with Iterator, updating with set(), and inserting at index 1",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var01 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(7); a.add(4); a.add(9); a.add(2); a.add(5);\n\n        Iterator<Integer> it = a.iterator();\n        while (it.hasNext()) {\n            if (it.next() % 2 == 0)\n                it.remove();\n        }\n\n        a.set(1, a.get(0) + a.get(2));\n        a.add(1, 8);\n        System.out.println(a);\n    }\n}",
+    "options": [
+      "[7, 12, 8, 5]",
+      "[7, 8, 9, 5]",
+      "[7, 8, 12, 5]",
+      "[7, 12, 5, 8]"
+    ],
+    "correctIndex": 2,
+    "explanation": "Iterator removes evens 4 and 2, leaving [7, 9, 5]. a.set(1, 7 + 5) changes index 1 to 12 -> [7, 12, 5]. Inserting 8 at index 1 yields [7, 8, 12, 5]. Time complexity: O(n) for fixed removals (O(n²) worst case).",
+    "traceHeaders": [
+      "Step",
+      "ArrayList a"
+    ],
+    "traceRows": [
+      [
+        "Iterator removes 4, 2",
+        "[7, 9, 5]"
+      ],
+      [
+        "a.set(1, 7 + 5); a.add(1, 8)",
+        "[7, 8, 12, 5]"
+      ]
+    ]
+  },
+  {
+    "id": 142,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "ArrayList · Sort & BinarySearch",
+    "focus": "Collections.sort(), Collections.binarySearch(), and Collections.reverse()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var02 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(14); a.add(3); a.add(9); a.add(7); a.add(11);\n\n        Collections.sort(a);\n        int index = Collections.binarySearch(a, 9);\n        Collections.reverse(a);\n\n        System.out.println(index);\n        System.out.println(a);\n    }\n}",
+    "options": [
+      "3 and [3, 7, 9, 11, 14]",
+      "2 and [3, 7, 9, 11, 14]",
+      "1 and [14, 11, 9, 7, 3]",
+      "2 and [14, 11, 9, 7, 3]"
+    ],
+    "correctIndex": 3,
+    "explanation": "Sorting produces [3, 7, 9, 11, 14], where 9 is at index 2. Calling Collections.reverse(a) reverses the list to [14, 11, 9, 7, 3]. Time complexity: O(n log n) overall (sort O(n log n), binarySearch O(log n), reverse O(n)).",
+    "traceHeaders": [
+      "Operation",
+      "index",
+      "ArrayList a"
+    ],
+    "traceRows": [
+      [
+        "Collections.sort(a)",
+        "—",
+        "[3, 7, 9, 11, 14]"
+      ],
+      [
+        "binarySearch(a, 9); reverse(a)",
+        "2",
+        "[14, 11, 9, 7, 3]"
+      ]
+    ]
+  },
+  {
+    "id": 143,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "ArrayList · retainAll",
+    "focus": "ArrayList.retainAll(b), add(0, 20), Integer.valueOf removal & contains()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var03 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(2); a.add(4); a.add(6); a.add(8); a.add(10);\n\n        ArrayList<Integer> b = new ArrayList<>();\n        b.add(4); b.add(8); b.add(12);\n\n        a.retainAll(b);\n        a.add(0, 20);\n        a.remove(Integer.valueOf(8));\n\n        System.out.println(a);\n        System.out.println(a.contains(4));\n    }\n}",
+    "options": [
+      "[20, 4] and true",
+      "[4, 8, 20] and true",
+      "[20, 8] and false",
+      "[4, 20] and false"
+    ],
+    "correctIndex": 0,
+    "explanation": "retainAll(b) keeps 4 and 8 -> [4, 8]. add(0, 20) makes it [20, 4, 8]. remove(Integer.valueOf(8)) removes value 8 -> [20, 4], and contains(4) is true. Time complexity: retainAll with ArrayList is O(nm) worst case.",
+    "traceHeaders": [
+      "Operation",
+      "ArrayList a"
+    ],
+    "traceRows": [
+      [
+        "a.retainAll(b)",
+        "[4, 8]"
+      ],
+      [
+        "a.add(0, 20); a.remove(Integer.valueOf(8))",
+        "[20, 4] (contains(4)=true)"
+      ]
+    ]
+  },
+  {
+    "id": 144,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "LinkedList · ListIterator",
+    "focus": "Forward ListIterator traversal with add(), set() & remove()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var04 {\n    public static void main(String[] args) {\n        LinkedList<Integer> l = new LinkedList<>();\n        l.add(10); l.add(20); l.add(30);\n\n        ListIterator<Integer> it = l.listIterator();\n        it.next();\n        it.add(15);\n        int x = it.next();\n        it.set(x + 5);\n        it.next();\n        it.remove();\n\n        System.out.println(l);\n    }\n}",
+    "options": [
+      "[10, 15, 20, 30]",
+      "[10, 15, 25]",
+      "[15, 10, 25]",
+      "[10, 25, 30]"
+    ],
+    "correctIndex": 1,
+    "explanation": "First next() skips 10; add(15) inserts 15 between 10 and 20 -> [10, 15, 20, 30]. Second next() returns x=20 and set(25) updates it -> [10, 15, 25, 30]. Third next() returns 30 and remove() deletes it -> [10, 15, 25]. Time complexity: O(n).",
+    "traceHeaders": [
+      "Call",
+      "Returned / Effect",
+      "LinkedList l"
+    ],
+    "traceRows": [
+      [
+        "it.next(); it.add(15)",
+        "10 passed; 15 inserted",
+        "[10, 15, 20, 30]"
+      ],
+      [
+        "x = it.next(); it.set(x + 5)",
+        "x = 20 -> 25",
+        "[10, 15, 25, 30]"
+      ],
+      [
+        "it.next(); it.remove()",
+        "30 removed",
+        "[10, 15, 25]"
+      ]
+    ]
+  },
+  {
+    "id": 145,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "LinkedList · Queue & Deque",
+    "focus": "Combining offer, addFirst, offerLast, poll, indexed add & peekLast",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var05 {\n    public static void main(String[] args) {\n        LinkedList<String> q = new LinkedList<>();\n        q.offer(\"A\");\n        q.offer(\"B\");\n        q.addFirst(\"X\");\n        q.offerLast(\"C\");\n\n        String p = q.poll();\n        q.add(1, \"Y\");\n        String r = q.peekLast();\n\n        System.out.println(p);\n        System.out.println(r);\n        System.out.println(q);\n    }\n}",
+    "options": [
+      "A, C, [X, Y, B, C]",
+      "X, B, [A, Y, B, C]",
+      "X, C, [Y, A, B, C]",
+      "X, C, [A, Y, B, C]"
+    ],
+    "correctIndex": 3,
+    "explanation": "q starts as [X, A, B, C]. poll() removes front p = \"X\", leaving [A, B, C]. add(1, \"Y\") inserts \"Y\" at index 1 -> [A, Y, B, C]. peekLast() returns r = \"C\". Time complexity: O(n) due to add(index, value).",
+    "traceHeaders": [
+      "Step",
+      "p / r",
+      "LinkedList q"
+    ],
+    "traceRows": [
+      [
+        "offer A, B; addFirst X; offerLast C",
+        "—",
+        "[X, A, B, C]"
+      ],
+      [
+        "p = q.poll(); q.add(1, \"Y\")",
+        "p = \"X\"",
+        "[A, Y, B, C]"
+      ],
+      [
+        "r = q.peekLast()",
+        "r = \"C\"",
+        "[A, Y, B, C]"
+      ]
+    ]
+  },
+  {
+    "id": 146,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "LinkedList · indexOf",
+    "focus": "Using indexOf() and lastIndexOf() followed by remove(index)",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var06 {\n    public static void main(String[] args) {\n        LinkedList<String> l = new LinkedList<>();\n        l.add(\"red\"); l.add(\"blue\"); l.add(\"red\");\n        l.add(\"green\"); l.add(\"blue\");\n\n        int x = l.indexOf(\"blue\");\n        int y = l.lastIndexOf(\"red\");\n        l.remove(x);\n\n        System.out.println(x + \" \" + y);\n        System.out.println(l);\n    }\n}",
+    "options": [
+      "1 2 and [red, red, green, blue]",
+      "1 2 and [red, blue, red, green]",
+      "4 2 and [red, blue, red, green]",
+      "1 0 and [red, red, green, blue]"
+    ],
+    "correctIndex": 0,
+    "explanation": "First \"blue\" is at x = 1; last \"red\" is at y = 2. Then l.remove(1) removes the element at index 1 (\"blue\"), leaving [red, red, green, blue]. Time complexity: O(n).",
+    "traceHeaders": [
+      "Step",
+      "x / y",
+      "LinkedList l"
+    ],
+    "traceRows": [
+      [
+        "x = indexOf(\"blue\"); y = lastIndexOf(\"red\")",
+        "x=1, y=2",
+        "[red, blue, red, green, blue]"
+      ],
+      [
+        "l.remove(1)",
+        "1 2",
+        "[red, red, green, blue]"
+      ]
+    ]
+  },
+  {
+    "id": 147,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Stack",
+    "focus": "Stack push/pop paired with offerLast/pollFirst & peek()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var07 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.push(10);\n        d.push(20);\n        d.offerLast(30);\n\n        int a = d.pop();\n        int b = d.pollFirst();\n        d.push(a + b);\n\n        System.out.println(d);\n        System.out.println(d.peek());\n    }\n}",
+    "options": [
+      "[30, 10] and 30",
+      "[30, 30] and 30",
+      "[30, 20] and 30",
+      "[10, 30] and 10"
+    ],
+    "correctIndex": 1,
+    "explanation": "push(10), push(20) puts [20, 10]; offerLast(30) appends -> [20, 10, 30]. pop() gives a=20, pollFirst() gives b=10, leaving [30]. push(20 + 10) makes [30, 30], and peek() returns 30. Time complexity: O(1).",
+    "traceHeaders": [
+      "Step",
+      "a / b",
+      "ArrayDeque d"
+    ],
+    "traceRows": [
+      [
+        "push 10, 20; offerLast 30",
+        "—",
+        "[20, 10, 30]"
+      ],
+      [
+        "a = pop(); b = pollFirst()",
+        "a=20, b=10",
+        "[30]"
+      ],
+      [
+        "push(30)",
+        "—",
+        "[30, 30], peek=30"
+      ]
+    ]
+  },
+  {
+    "id": 148,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Rotation",
+    "focus": "Left-rotating an ArrayDeque three times via removeFirst() & addLast()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var08 {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> d = new ArrayDeque<>();\n        d.add(1); d.add(2); d.add(3); d.add(4);\n\n        for (int i = 0; i < 3; i++) {\n            d.addLast(d.removeFirst());\n        }\n        System.out.println(d);\n    }\n}",
+    "options": [
+      "[2, 3, 4, 1]",
+      "[3, 4, 1, 2]",
+      "[4, 1, 2, 3]",
+      "[1, 2, 3, 4]"
+    ],
+    "correctIndex": 2,
+    "explanation": "Each iteration moves the head to the tail: i=0 -> [2,3,4,1]; i=1 -> [3,4,1,2]; i=2 -> [4,1,2,3]. Time complexity: O(1) per rotation (O(k) for k rotations).",
+    "traceHeaders": [
+      "i",
+      "Moved item",
+      "ArrayDeque d"
+    ],
+    "traceRows": [
+      [
+        "0",
+        "1 -> rear",
+        "[2, 3, 4, 1]"
+      ],
+      [
+        "1",
+        "2 -> rear",
+        "[3, 4, 1, 2]"
+      ],
+      [
+        "2",
+        "3 -> rear",
+        "[4, 1, 2, 3]"
+      ]
+    ]
+  },
+  {
+    "id": 149,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "ArrayDeque · Peek vs Poll",
+    "focus": "Distinguishing non-removing peek()/peekLast() from removing poll()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var09 {\n    public static void main(String[] args) {\n        ArrayDeque<String> d = new ArrayDeque<>();\n        d.offer(\"P\");\n        d.offer(\"Q\");\n        d.offer(\"R\");\n\n        String a = d.peek();\n        String b = d.poll();\n        String c = d.peekLast();\n\n        System.out.println(a + \" \" + b + \" \" + c);\n        System.out.println(d.size());\n    }\n}",
+    "options": [
+      "P P R and 2",
+      "P Q R and 2",
+      "Q P R and 2",
+      "P Q Q and 3"
+    ],
+    "correctIndex": 0,
+    "explanation": "peek() returns \"P\" without removing it. poll() then removes and returns \"P\", leaving [Q, R] (size 2). peekLast() returns \"R\". Output: P P R and 2. Time complexity: O(1).",
+    "traceHeaders": [
+      "Call",
+      "Value",
+      "ArrayDeque d"
+    ],
+    "traceRows": [
+      [
+        "a = d.peek()",
+        "\"P\"",
+        "[P, Q, R]"
+      ],
+      [
+        "b = d.poll()",
+        "\"P\"",
+        "[Q, R] (size 2)"
+      ],
+      [
+        "c = d.peekLast()",
+        "\"R\"",
+        "[Q, R] -> \"P P R\" & 2"
+      ]
+    ]
+  },
+  {
+    "id": 150,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashSet · removeAll & add",
+    "focus": "HashSet removeAll(r) followed by repeated add(4) & contains()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var10 {\n    public static void main(String[] args) {\n        HashSet<Integer> s = new HashSet<>();\n        s.add(1); s.add(2); s.add(3); s.add(4); s.add(5);\n\n        HashSet<Integer> r = new HashSet<>();\n        r.add(2); r.add(4); r.add(8);\n\n        s.removeAll(r);\n        s.add(4);\n        s.add(4);\n\n        System.out.println(s.size());\n        System.out.println(s.contains(2) + \" \" + s.contains(4));\n    }\n}",
+    "options": [
+      "3 and false true",
+      "4 and false true",
+      "4 and true true",
+      "5 and false true"
+    ],
+    "correctIndex": 1,
+    "explanation": "removeAll(r) removes 2 and 4 -> {1, 3, 5}. Adding 4 restores {1, 3, 4, 5} (size 4); adding 4 again is a no-op. contains(2) is false, contains(4) is true. Time complexity: O(n) average.",
+    "traceHeaders": [
+      "Step",
+      "HashSet s"
+    ],
+    "traceRows": [
+      [
+        "s.removeAll(r)",
+        "{1, 3, 5}"
+      ],
+      [
+        "s.add(4); s.add(4)",
+        "{1, 3, 4, 5} (size 4, false true)"
+      ]
+    ]
+  },
+  {
+    "id": 151,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashSet · Iterator Remove",
+    "focus": "Order-independent removal of length-3 strings via HashSet iterator",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var11 {\n    public static void main(String[] args) {\n        HashSet<String> s = new HashSet<>();\n        s.add(\"cat\"); s.add(\"horse\"); s.add(\"dog\"); s.add(\"ox\");\n\n        int removed = 0;\n        Iterator<String> it = s.iterator();\n        while (it.hasNext()) {\n            if (it.next().length() == 3) {\n                it.remove();\n                removed++;\n            }\n        }\n\n        System.out.println(removed);\n        System.out.println(s.size());\n        System.out.println(s.contains(\"horse\"));\n    }\n}",
+    "options": [
+      "3, 1, true",
+      "2, 2, false",
+      "2, 2, true",
+      "1, 3, true"
+    ],
+    "correctIndex": 2,
+    "explanation": "Only \"cat\" and \"dog\" have length 3, so both are removed (removed=2), leaving {\"horse\", \"ox\"} (size 2). s.contains(\"horse\") is true. Time complexity: O(n) average.",
+    "traceHeaders": [
+      "Condition",
+      "Affected items",
+      "Result"
+    ],
+    "traceRows": [
+      [
+        "length == 3",
+        "\"cat\", \"dog\" removed",
+        "removed=2"
+      ],
+      [
+        "Remaining set",
+        "{\"horse\", \"ox\"}",
+        "size=2, contains(\"horse\")=true"
+      ]
+    ]
+  },
+  {
+    "id": 152,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashSet · Equality",
+    "focus": "Set.equals() and Set.containsAll() regardless of insertion order",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var12 {\n    public static void main(String[] args) {\n        HashSet<Integer> a = new HashSet<>();\n        a.add(4); a.add(7); a.add(4); a.add(9);\n\n        HashSet<Integer> b = new HashSet<>();\n        b.add(9); b.add(7); b.add(4);\n\n        System.out.println(a.size());\n        System.out.println(a.equals(b));\n        System.out.println(a.containsAll(b));\n    }\n}",
+    "options": [
+      "4, false, true",
+      "3, false, false",
+      "4, true, false",
+      "3, true, true"
+    ],
+    "correctIndex": 3,
+    "explanation": "Duplicate 4 is ignored so a holds {4, 7, 9} (size 3). Two sets are equal if they contain the exact same elements regardless of insertion order, so both equals(b) and containsAll(b) return true. Time complexity: O(n) average.",
+    "traceHeaders": [
+      "Set a",
+      "Set b",
+      "Comparisons"
+    ],
+    "traceRows": [
+      [
+        "{4, 7, 9}",
+        "{9, 7, 4}",
+        "a.size()=3, equals=true, containsAll=true"
+      ]
+    ]
+  },
+  {
+    "id": 153,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashMap · getOrDefault",
+    "focus": "Word frequency counting with getOrDefault(w, 0) + 1",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var13 {\n    public static void main(String[] args) {\n        HashMap<String, Integer> m = new HashMap<>();\n        String[] words = {\"java\", \"sql\", \"java\", \"api\", \"sql\", \"java\"};\n\n        for (String w : words) {\n            m.put(w, m.getOrDefault(w, 0) + 1);\n        }\n\n        System.out.println(m.size());\n        System.out.println(m.get(\"java\"));\n        System.out.println(m.get(\"sql\"));\n    }\n}",
+    "options": [
+      "3, 2, 2",
+      "3, 3, 2",
+      "4, 3, 2",
+      "3, 3, 3"
+    ],
+    "correctIndex": 1,
+    "explanation": "Counts are {java=3, sql=2, api=1}. There are 3 distinct words (m.size()=3), \"java\" appears 3 times, and \"sql\" appears 2 times. Time complexity: O(n) average time and O(k) space.",
+    "traceHeaders": [
+      "Word",
+      "Updated count",
+      "Map state"
+    ],
+    "traceRows": [
+      [
+        "\"java\" (×3)",
+        "3",
+        "java=3"
+      ],
+      [
+        "\"sql\" (×2)",
+        "2",
+        "sql=2"
+      ],
+      [
+        "\"api\" (×1)",
+        "1",
+        "size=3 -> 3, 3, 2"
+      ]
+    ]
+  },
+  {
+    "id": 154,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashMap · replace & remove",
+    "focus": "HashMap replace(), remove(), getOrDefault() concatenation & containsKey()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var14 {\n    public static void main(String[] args) {\n        HashMap<Integer, String> m = new HashMap<>();\n        m.put(1, \"one\");\n        m.put(2, \"two\");\n        m.put(3, \"three\");\n\n        m.replace(2, \"TWO\");\n        m.remove(1);\n        m.put(4, m.getOrDefault(2, \"x\") + \"!\");\n\n        System.out.println(m.size());\n        System.out.println(m.get(4));\n        System.out.println(m.containsKey(1));\n    }\n}",
+    "options": [
+      "2, TWO!, false",
+      "3, two!, true",
+      "3, TWO!, false",
+      "2, two!, false"
+    ],
+    "correctIndex": 2,
+    "explanation": "Key 2 becomes \"TWO\"; key 1 is removed; key 4 receives \"TWO\" + \"!\" = \"TWO!\". Remaining keys {2, 3, 4} have size 3, m.get(4)=\"TWO!\", and containsKey(1)=false. Time complexity: O(1) average.",
+    "traceHeaders": [
+      "Step",
+      "HashMap m"
+    ],
+    "traceRows": [
+      [
+        "replace(2, \"TWO\"); remove(1)",
+        "{2=TWO, 3=three}"
+      ],
+      [
+        "put(4, m.getOrDefault(2,\"x\") + \"!\")",
+        "{2=TWO, 3=three, 4=TWO!} (3, TWO!, false)"
+      ]
+    ]
+  },
+  {
+    "id": 155,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashMap · Entry Mutation",
+    "focus": "Updating matching Map.Entry with setValue() and summing m.values()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var15 {\n    public static void main(String[] args) {\n        HashMap<String, Integer> m = new HashMap<>();\n        m.put(\"A\", 5);\n        m.put(\"B\", 8);\n        m.put(\"C\", 3);\n\n        for (Map.Entry<String, Integer> e : m.entrySet()) {\n            if (e.getKey().equals(\"B\"))\n                e.setValue(e.getValue() + 4);\n        }\n        int sum = 0;\n        for (Integer v : m.values()) sum += v;\n\n        System.out.println(m.get(\"B\"));\n        System.out.println(sum);\n    }\n}",
+    "options": [
+      "8 and 16",
+      "12 and 16",
+      "8 and 20",
+      "12 and 20"
+    ],
+    "correctIndex": 3,
+    "explanation": "Key \"B\" updates from 8 to 8 + 4 = 12. Summing m.values() adds 5 + 12 + 3 = 20. Time complexity: O(n) average.",
+    "traceHeaders": [
+      "Operation",
+      "Map entries",
+      "Output"
+    ],
+    "traceRows": [
+      [
+        "Initial put",
+        "{A=5, B=8, C=3}",
+        "—"
+      ],
+      [
+        "entrySet update on B (+4)",
+        "{A=5, B=12, C=3}",
+        "B=12, sum=20"
+      ]
+    ]
+  },
+  {
+    "id": 156,
+    "level": "Intermediate",
+    "topic": "collections",
+    "topicLabel": "HashMap · keySet.remove",
+    "focus": "Removing Map entries through backed keySet() view & overwrite via put()",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var16 {\n    public static void main(String[] args) {\n        HashMap<Integer, String> m = new HashMap<>();\n        m.put(10, \"A\");\n        m.put(20, \"B\");\n        m.put(30, \"C\");\n        m.put(40, \"D\");\n\n        m.keySet().remove(20);\n        m.keySet().remove(50);\n        m.put(30, \"Z\");\n\n        System.out.println(m.size());\n        System.out.println(m.get(20));\n        System.out.println(m.get(30));\n    }\n}",
+    "options": [
+      "3, null, Z",
+      "4, null, C",
+      "3, B, Z",
+      "2, null, Z"
+    ],
+    "correctIndex": 0,
+    "explanation": "m.keySet() is backed by m, so remove(20) deletes key 20 from the map (remove(50) does nothing). m.put(30, \"Z\") updates key 30 in place. Map has 3 entries, m.get(20) is null, and m.get(30) is \"Z\". Time complexity: O(1) average.",
+    "traceHeaders": [
+      "Operation",
+      "HashMap m"
+    ],
+    "traceRows": [
+      [
+        "m.keySet().remove(20); remove(50)",
+        "{10=A, 30=C, 40=D}"
+      ],
+      [
+        "m.put(30, \"Z\")",
+        "{10=A, 30=Z, 40=D} -> 3, null, Z"
+      ]
+    ]
+  },
+  {
+    "id": 157,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Collections · List-Linked-Deque",
+    "focus": "Converting ArrayList -> LinkedList -> ArrayDeque with head/tail ops",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var17 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(3); a.add(6); a.add(9);\n\n        LinkedList<Integer> l = new LinkedList<>(a);\n        l.removeFirst();\n        l.addLast(12);\n\n        ArrayDeque<Integer> d = new ArrayDeque<>(l);\n        d.push(3);\n        d.pollLast();\n\n        System.out.println(l);\n        System.out.println(d);\n    }\n}",
+    "options": [
+      "[3, 6, 9] and [3, 6, 9]",
+      "[6, 9, 12] and [3, 6, 9, 12]",
+      "[6, 9, 12] and [3, 6, 9]",
+      "[6, 9, 12] and [6, 9, 3]"
+    ],
+    "correctIndex": 2,
+    "explanation": "l copies [3, 6, 9], removes 3 and appends 12 -> [6, 9, 12]. d copies l, pushes 3 at front -> [3, 6, 9, 12], then pollLast() removes 12 -> [3, 6, 9]. Time complexity: O(n) overall and O(n) space.",
+    "traceHeaders": [
+      "Collection",
+      "State"
+    ],
+    "traceRows": [
+      [
+        "LinkedList l",
+        "copy [3,6,9] -> removeFirst -> addLast(12) -> [6, 9, 12]"
+      ],
+      [
+        "ArrayDeque d",
+        "copy l -> push(3) -> pollLast() -> [3, 6, 9]"
+      ]
+    ]
+  },
+  {
+    "id": 158,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Collections · Set & Map Lookup",
+    "focus": "Deduplicating list into HashSet, squaring into HashMap & filtering original list",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var18 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(2); a.add(2); a.add(5); a.add(7); a.add(5);\n\n        HashSet<Integer> s = new HashSet<>(a);\n        HashMap<Integer, Integer> m = new HashMap<>();\n        for (Integer x : s) m.put(x, x * x);\n\n        int total = 0;\n        for (Integer x : a) {\n            if (s.contains(x) && x > 3)\n                total += m.get(x);\n        }\n        System.out.println(s.size());\n        System.out.println(total);\n    }\n}",
+    "options": [
+      "3 and 74",
+      "5 and 99",
+      "3 and 123",
+      "3 and 99"
+    ],
+    "correctIndex": 3,
+    "explanation": "s deduplicates a to {2, 5, 7} (size 3). m maps {2=4, 5=25, 7=49}. Scanning all 5 elements of a (2, 2, 5, 7, 5), values > 3 are 5, 7, 5 -> 25 + 49 + 25 = 99. Time complexity: O(n) average and O(n) space.",
+    "traceHeaders": [
+      "Structure / Element",
+      "Value added",
+      "total"
+    ],
+    "traceRows": [
+      [
+        "HashSet s / HashMap m",
+        "s={2,5,7} (size 3); m={2=4,5=25,7=49}",
+        "0"
+      ],
+      [
+        "Loop over a: x=2,2",
+        "x <= 3 skipped",
+        "0"
+      ],
+      [
+        "Loop over a: x=5,7,5",
+        "25 + 49 + 25",
+        "99"
+      ]
+    ]
+  },
+  {
+    "id": 159,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Collections · Sort, Set & Map",
+    "focus": "Collections.sort(), deduplicating via HashSet & parity classification in HashMap",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var19 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        a.add(8); a.add(3); a.add(5); a.add(3);\n\n        Collections.sort(a);\n        HashSet<Integer> s = new HashSet<>(a);\n        HashMap<Integer, String> m = new HashMap<>();\n\n        for (Integer x : s) {\n            m.put(x, x % 2 == 0 ? \"even\" : \"odd\");\n        }\n        System.out.println(a);\n        System.out.println(s.size());\n        System.out.println(m.get(5));\n    }\n}",
+    "options": [
+      "[3, 3, 5, 8], 3, odd",
+      "[8, 5, 3, 3], 3, odd",
+      "[3, 5, 8], 4, even",
+      "[3, 3, 5, 8], 4, odd"
+    ],
+    "correctIndex": 0,
+    "explanation": "Sorting a gives [3, 3, 5, 8] (both 3s stay in a). HashSet s removes the duplicate 3 -> {3, 5, 8} (size 3). Since 5 is odd, m.get(5) returns \"odd\". Time complexity: O(n log n) due to sorting.",
+    "traceHeaders": [
+      "Step",
+      "State"
+    ],
+    "traceRows": [
+      [
+        "Collections.sort(a)",
+        "a = [3, 3, 5, 8]"
+      ],
+      [
+        "HashSet s & HashMap m",
+        "s={3, 5, 8} (size 3); m.get(5)=\"odd\""
+      ]
+    ]
+  },
+  {
+    "id": 160,
+    "level": "Advanced",
+    "topic": "collections",
+    "topicLabel": "Complexity · List vs LinkedList",
+    "focus": "Equality of 0..999 sums & O(n) vs O(n²) indexed traversal difference",
+    "prompt": "What will be the output of the code given below?",
+    "code": "import java.util.*;\n\npublic class Var20 {\n    public static void main(String[] args) {\n        ArrayList<Integer> a = new ArrayList<>();\n        LinkedList<Integer> l = new LinkedList<>();\n        for (int i = 0; i < 1000; i++) {\n            a.add(i);\n            l.add(i);\n        }\n\n        int x = 0;\n        for (int i = 0; i < a.size(); i++)\n            x += a.get(i);\n\n        int y = 0;\n        for (int i = 0; i < l.size(); i++)\n            y += l.get(i);\n\n        System.out.println(x == y);\n        System.out.println(x);\n    }\n}",
+    "options": [
+      "false and 499500",
+      "true and 499500",
+      "true and 500500",
+      "false and 500500"
+    ],
+    "correctIndex": 1,
+    "explanation": "Both lists contain 0..999 whose arithmetic sum is 999 × 1000 / 2 = 499500, so x == y prints true followed by 499500. Time complexity note: a.get(i) is O(n) total, whereas l.get(i) on LinkedList is O(n²) (an iterator would make it O(n)).",
+    "traceHeaders": [
+      "Loop",
+      "Sum formula (0..999)",
+      "Complexity"
+    ],
+    "traceRows": [
+      [
+        "ArrayList a.get(i)",
+        "x = 999 × 1000 / 2 = 499500",
+        "O(n)"
+      ],
+      [
+        "LinkedList l.get(i)",
+        "y = 499500 (x == y -> true)",
+        "O(n²) via index"
+      ]
+    ]
   }
 ];
