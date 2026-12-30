@@ -177,11 +177,11 @@
       return `__TOK_${tokens.length - 1}__`;
     });
     out = out.replace(
-      /\b(public|class|static|final|void|for|while|do|if|else|switch|case|default|break|continue|new|return|true|false)\b/g,
+      /\b(import|public|class|static|final|void|for|while|do|if|else|switch|case|default|break|continue|new|return|true|false)\b/g,
       '<span class="tok-kw">$1</span>'
     );
     out = out.replace(
-      /\b(int|double|char|boolean|String|StringBuilder|Character|Tester|Math|length|System|out|println|print)\b/g,
+      /\b(int|double|char|boolean|Integer|String|StringBuilder|Character|ArrayList|LinkedList|ArrayDeque|HashSet|HashMap|Collections|Iterator|Map|Entry|List|Set|Tester|Math|length|System|out|println|print)\b/g,
       '<span class="tok-type">$1</span>'
     );
     out = out.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
@@ -489,8 +489,10 @@
 
     // Method Area & PC Register
     const methods = trace.methods && trace.methods.length ? trace.methods : ["main(String[])"];
+    const classMatch = q.code.match(/\bpublic\s+class\s+(\w+)/);
+    const className = classMatch ? classMatch[1] : "Tester";
     el.jvmMethodArea.innerHTML = `
-      <div class="class-badge">Class: Tester</div>
+      <div class="class-badge">Class: ${escapeHtml(className)}</div>
       ${methods
         .map((sig) => {
           const mName = sig.split("(")[0];
